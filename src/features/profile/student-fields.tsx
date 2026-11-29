@@ -344,7 +344,9 @@ function InterestDialog({
 
 /**
  * 피그마 `참여 활동 입력`(875:30619 / 875:30665) — 태그 입력 칸 하나(가이드
- * 2.6.1). Enter · 쉼표로 확정, 명세 한도 20개 · 각 50자.
+ * 2.6.1). 선배 해시태그와 같이 스페이스바 · Enter 로 확정한다 — 태그 안의
+ * 띄어쓰기는 받지 않기로 했다. 입력 중에 `#` 을 미리 붙여 보이지 않고 사용자가
+ * 직접 친다. 안 쳤으면 확정 칩(`Hashtag`)이 붙여 보인다. 명세 한도 20개 · 각 50자.
  *
  * ✕ 는 두 폭 모두 둔다(가이드 D2-12, `Hashtag` 주석). 시안은 모바일에만 그렸다.
  */
@@ -366,6 +368,9 @@ export function StudentActivitiesField() {
           }}
           max={20}
           maxLength={50}
+          commitOnComma={false}
+          commitOnSpace
+          showInputHash={false}
         />
       )}
     />
