@@ -14,6 +14,8 @@ export type GoogleCredentialResponse = {
   /** 구글이 발급한 id_token (JWT). 백엔드의 `token` 필드로 그대로 보낸다 */
   credential: string;
   select_by?: string;
+  /** 눌린 버튼의 `renderButton({ state })` 값. 버튼을 눌러 로그인했을 때만 온다 */
+  state?: string;
 };
 
 type IdConfiguration = {
@@ -35,6 +37,13 @@ type ButtonConfiguration = {
   /** px. 구글이 받는 범위는 200 ~ 400 이다 */
   width?: number;
   locale?: string;
+  /**
+   * 한 화면에 버튼이 여럿일 때 어느 버튼이 눌렸는지 가리는 값. 콜백의
+   * `state` 로 그대로 돌아온다
+   */
+  state?: string;
+  /** 버튼이 눌린 순간 불린다 (로그인 완료 전) */
+  click_listener?: () => void;
 };
 
 export type GoogleAccountsId = {
