@@ -12,7 +12,7 @@ import type { EmployeeBadgeData } from "./employee-badge";
 type BadgeSource = {
   company: string;
   /**
-   * `null` = 로고 없음 → 고양이. `CheersCardDto` 와 `GraduatedProfileDto` 둘 다
+   * `null` = 로고 없음 → "작은 오피스" 심볼. `CheersCardDto` 와 `GraduatedProfileDto` 둘 다
    * 내려 준다(후자는 명세 2026-11-15 갱신, 이슈 #46) — 마이페이지 사원증도
    * 둘러보기와 같은 로고를 그린다
    */

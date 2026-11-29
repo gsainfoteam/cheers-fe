@@ -1,5 +1,5 @@
 import { useState, type CSSProperties } from "react";
-import catCheers from "@/assets/brand/cat-cheers.svg";
+import companyOffice from "@/assets/brand/company-office.svg";
 import signatureRibbon from "@/assets/landing/signature-ribbon.svg";
 import { cn } from "@/lib/utils";
 import { BrandCat } from "./brand-cat";
@@ -48,12 +48,12 @@ export type EmployeeBadgeData = {
   /**
    * 회사 로고 이미지 URL.
    *
-   * - `null` — 로고가 **없다고 확인된** 회사. 같은 칸에 2D 고양이를 둔다
-   *   (동기화 가이드 04장 D4-1). 로고 목록은 재학생 취업 목록을 받아 손으로
-   *   채우므로 목록에 없는 회사(예: Google)가 여기에 온다. 주소가 있는데
-   *   이미지를 못 받아도 고양이로 바꾼다.
+   * - `null` — 로고가 **없다고 확인된** 회사. 로고 자리에 "작은 오피스"
+   *   심볼을 둔다(피그마 `회사 로고 없음 · 세 가지 심볼` 01안). 로고 목록은
+   *   재학생 취업 목록을 받아 손으로 채우므로 목록에 없는 회사(예: Google)가
+   *   여기에 온다. 주소가 있는데 이미지를 못 받아도 심볼로 바꾼다.
    * - `undefined` — 로고를 **모르는** 자리. 칸을 그리지 않고 회사명만 선다.
-   *   고양이를 그리면 실제 목록에서는 로고가 보이는 선배에게 틀린 사원증을
+   *   심볼을 그리면 실제 목록에서는 로고가 보이는 선배에게 틀린 사원증을
    *   보여 주게 된다. (예전에는 `GraduatedProfileDto` 에 로고가 없어 마이페이지가
    *   이 경우였다. 명세 2026-11-15 갱신(#46)으로 지금은 API 사원증 모두 값이 온다)
    */
@@ -121,19 +121,31 @@ export function EmployeeBadge({
          * 않게 늘어나도록 최소 높이로 둔다
          */}
         <div className="flex min-h-[calc(93.538*var(--u))] flex-col items-start px-[calc(16*var(--u))] pt-[calc(26*var(--u))] gap-[calc(6*var(--u))]">
-          {logo === undefined ? null : (
+          {logo === undefined ? null : logo === null ? (
             /*
-             * 고양이도 로고와 **같은 칸**(69.858×24.865)에 `object-contain` 으로
-             * 넣는다 — 높이에 맞춰 줄어든다. 크기는 눈으로 보고 다시 정한다
-             * (D4-1 후속)
+             * 피그마 `Company symbol / office`(작은 오피스, 1332:9764 · 1332:9868).
+             * 로고 칸(69.858×24.865)을 쓰지 않고 정사각 심볼만 왼쪽에 둔다.
+             * 시안은 작은 카드 32 · 큰 카드 48 이다 — 32 를 비율대로 키우면 54 라
+             * 글자처럼 `@min-[220px]:` 로 두 벌을 쓴다. 두 크기의 SVG 는 같은
+             * 모양을 1.5배 한 것이라(선 1.33 ↔ 2) 48 짜리 한 장으로 둘 다 그린다.
+             * 회사명이 바로 아래 있으니 꾸밈 이미지로 둔다
              */
             <img
-              src={logo ?? catCheers}
+              src={companyOffice}
+              alt=""
+              aria-hidden
+              decoding="async"
+              className="size-8 @min-[220px]:size-12"
+            />
+          ) : (
+            <img
+              src={logo}
               alt=""
               loading={logoLoading}
               decoding="async"
-              onError={logo ? () => setLogoFailed(true) : undefined}
-              // 로고·고양이 모두 칸 안에서 왼쪽에 붙여 회사명과 같은 왼쪽 선에 맞춘다
+              // 받지 못하면 위 심볼로 바꾼다
+              onError={() => setLogoFailed(true)}
+              // 칸 안에서 왼쪽에 붙여 회사명과 같은 왼쪽 선에 맞춘다
               className="h-[calc(24.865*var(--u))] w-[calc(69.858*var(--u))] object-contain object-left"
             />
           )}
