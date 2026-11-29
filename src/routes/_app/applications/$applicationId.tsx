@@ -196,8 +196,8 @@ function StudentProfile({
       <dl>
         <ProfileRow label="이름" value={student.name} />
         <ProfileRow label="학과" value={student.department} />
-        {/* 여러 값은 선배 해시태그처럼 `#` 태그(D4-2 의 `, ` 에서 바꿈), 빈 값은 흐린 `등록하지 않음` */}
-        <ProfileRow label="관심 분야" value={hashtagText(student.interests) || null} />
+        {/* 관심 분야는 `, `(D4-2), 태그로 입력받는 참여 활동은 `#` 태그. 빈 값은 흐린 `등록하지 않음` */}
+        <ProfileRow label="관심 분야" value={student.interests.join(", ") || null} />
         <ProfileRow label="참여 활동" value={hashtagText(student.activities) || null} />
       </dl>
       <AttachmentGroup attachments={student.attachments} refresh={refreshAttachments} />
