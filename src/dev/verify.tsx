@@ -21,7 +21,10 @@ import {
   useSubmitStudentInfo,
   userInfoQuery,
 } from "@/api";
-import { GoogleSignInButton } from "@/components/google-sign-in-button";
+import {
+  GoogleSignIn,
+  GoogleSignInButton,
+} from "@/components/google-sign-in-button";
 import type { Role } from "@/lib/session";
 
 /**
@@ -956,7 +959,9 @@ export function App() {
               />
               현업자
             </label>
-            <GoogleSignInButton role={role} onSuccess={() => void sweep()} />
+            <GoogleSignIn onSuccess={() => void sweep()}>
+              <GoogleSignInButton role={role} />
+            </GoogleSignIn>
           </>
         )}
       </section>

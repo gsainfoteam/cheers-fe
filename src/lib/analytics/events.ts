@@ -18,11 +18,19 @@
 export type UserTypeProp = "student" | "graduated";
 
 export type AnalyticsEvents = {
-  /** 랜딩에서 학생/선배 중 하나를 골라 로그인으로 넘어갔다. 퍼널의 첫 단계 */
-  "Role Selected": {
-    user_type: UserTypeProp;
+  /** 랜딩의 `취얼스 시작하기` 를 눌러 로그인으로 넘어갔다. 퍼널의 첫 단계 */
+  "Get Started Clicked": {
     /** 눌린 버튼의 위치 */
     placement: "hero" | "closing";
+  };
+  /**
+   * 로그인 화면에서 현업자/재학생 카드 중 하나의 구글 버튼을 눌렀다(로그인
+   * 완료 전). 예전에는 랜딩에서 유형을 골랐고 `placement` 가 `hero`/`closing`
+   * 이었다 — 그 이전 데이터와 섞어 볼 때 주의
+   */
+  "Role Selected": {
+    user_type: UserTypeProp;
+    placement: "login";
   };
 
   /** 구글 로그인이 서버에서 통과했다 (가입 중이든 가입 완료든) */

@@ -1,4 +1,5 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
+import arrowUpRightIcon from "@/assets/icons/arrow-up-right.svg";
 /*
  * 피그마 `Cheers / Landing art / 3D employee badges`(1218:9067 / 1218:9071).
  * 원본 PNG 는 884×1372 세로형이다. 표시 폭이 모바일 238.4 / 데스크톱 489.7
@@ -29,7 +30,6 @@ import {
 } from "@/components/employee-badge";
 import { PageContainer } from "@/components/layout/page-container";
 import { PageShell } from "@/components/layout/page-shell";
-import { action } from "@/components/ui/action";
 import { track } from "@/lib/analytics";
 import { redirectIfSignedIn } from "@/lib/guards";
 import { cn } from "@/lib/utils";
@@ -41,13 +41,13 @@ import { cn } from "@/lib/utils";
  * 배경(그라데이션·글로우)은 화면 끝까지 가고 글자만 본문 선에 맞으므로,
  * 섹션마다 바깥에서 배경을 깔고 안쪽에 `PageContainer` 를 쓴다.
  *
- * 유형을 고르면 그 유형의 로그인 화면으로 보낸다. 순서가 뒤바뀌면 안 된다 —
- * `POST /user/oauth/login` 이 `type` 을 필수로 받고, 처음 로그인하는 사용자는
- * 그 값으로 가입이 시작된다. 유형을 기억하는 일은 `/login` 이 한다.
+ * CTA 는 `취얼스 시작하기` 하나뿐이고 유형 없이 `/login` 으로 보낸다.
+ * 현업자·재학생은 로그인 화면의 카드에서 고른다 — `POST /user/oauth/login`
+ * 의 `type` 이 그 카드에서 정해지고, 유형을 기억하는 일도 `/login` 이 한다.
  */
 export const Route = createFileRoute("/")({
-  // 이미 로그인한 사람에게 유형 선택을 다시 보여주지 않는다. 가입 중인
-  // 사용자가 다른 유형을 누르면 인증과 추가 정보가 지워지기 때문이다
+  // 이미 로그인한 사람에게 시작 화면을 다시 보여주지 않는다. 가입 중인
+  // 사용자가 다른 유형으로 로그인하면 인증과 추가 정보가 지워지기 때문이다
   beforeLoad: async ({ context }) => {
     await redirectIfSignedIn(context.queryClient);
   },
@@ -68,57 +68,35 @@ function RouteComponent() {
 /* ─────────────────────────────────────────────────────────────────────────
  * 버튼
  *
- * 생김새는 `components/ui/action.ts` 가 들고 있다. 여기 둘은 그걸 TanStack
- * `<Link>` 에 입히는 얇은 껍데기다. 랜딩이 시안에서 52 가 아니라 56 높이를
- * 쓰므로 Primary 만 `size: "lg"` 다.
+ * 피그마 `Action / loginStudent`(1511:10293 / 1511:10314, 닫는 CTA 는
+ * 1511:10321 / 1511:10334). 디자인 시스템 버튼(`components/ui/action.ts`)이
+ * 아니라 랜딩 전용 CTA 다 — `action` 은 버튼 바탕에 주황을 쓰지 않는다고
+ * 못박았지만, 이 버튼만 시안이 `brand-accent` 바탕·72/64 높이로 따로 그렸다.
+ *
+ * 유형(현업자·재학생)은 여기서 묻지 않는다. 로그인 화면이 카드 둘로 묻는다.
  * ───────────────────────────────────────────────────────────────────────── */
 
-function PrimaryAction({
-  to,
-  search,
-  children,
+function StartAction({
+  placement,
   className,
-  onClick,
 }: {
-  to: string;
-  search?: Record<string, unknown>;
-  children: React.ReactNode;
+  placement: "hero" | "closing";
   className?: string;
-  onClick?: () => void;
 }) {
   return (
     <Link
-      to={to}
-      search={search}
-      onClick={onClick}
-      className={cn(action({ size: "lg" }), "w-full", className)}
+      to="/login"
+      onClick={() => track("Get Started Clicked", { placement })}
+      className={cn(
+        // 모바일 64 / Heading/Card 18, 데스크톱 72·320 / Heading/H3 20
+        "bg-brand-accent text-ink-inverse text-card-title lg:text-h3 flex h-16 w-full items-center justify-center gap-2 rounded-md lg:h-18 lg:w-80",
+        "shadow-[2px_2px_6px_rgba(104,94,82,0.35)] hover:brightness-95 active:brightness-95",
+        "focus-visible:ring-focus focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset",
+        className
+      )}
     >
-      {children}
-    </Link>
-  );
-}
-
-function GhostAction({
-  to,
-  search,
-  children,
-  className,
-  onClick,
-}: {
-  to: string;
-  search?: Record<string, unknown>;
-  children: React.ReactNode;
-  className?: string;
-  onClick?: () => void;
-}) {
-  return (
-    <Link
-      to={to}
-      search={search}
-      onClick={onClick}
-      className={cn(action({ variant: "ghost", size: "lg" }), "h-12 w-full", className)}
-    >
-      {children}
+      취얼스 시작하기
+      <img src={arrowUpRightIcon} alt="" aria-hidden width={24} height={24} />
     </Link>
   );
 }
@@ -179,27 +157,9 @@ function Hero() {
             같은 학교에서 먼저 시작한 선배와 이야기해 보세요.
           </p>
 
-          {/* 피그마 `Choose your role` */}
-          <div className="flex flex-col gap-2 pt-2 lg:w-74">
-            <PrimaryAction
-              to="/login"
-              search={{ role: "student" }}
-              className="lg:w-70"
-              onClick={() =>
-                track("Role Selected", { user_type: "student", placement: "hero" })
-              }
-            >
-              취업 준비 중이에요 →
-            </PrimaryAction>
-            <GhostAction
-              to="/login"
-              search={{ role: "mentor" }}
-              onClick={() =>
-                track("Role Selected", { user_type: "graduated", placement: "hero" })
-              }
-            >
-              취업했어요, 경험을 나눌래요
-            </GhostAction>
+          {/* 피그마 `Choose your role` — 이름은 남았지만 이제 버튼 하나다 */}
+          <div className="flex flex-col pt-3">
+            <StartAction placement="hero" />
           </div>
         </div>
 
@@ -376,16 +336,7 @@ function ClosingInvitation() {
           <br />
           이제 선배에게.
         </h2>
-        <PrimaryAction
-          to="/login"
-          search={{ role: "student" }}
-          className="lg:w-70"
-          onClick={() =>
-            track("Role Selected", { user_type: "student", placement: "closing" })
-          }
-        >
-          취업 준비 중이에요 →
-        </PrimaryAction>
+        <StartAction placement="closing" />
       </PageContainer>
     </section>
   );
