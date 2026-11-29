@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Link, Outlet, createFileRoute } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { cheersListQuery, type CheersCard } from "@/api";
@@ -6,6 +6,7 @@ import arrowRight from "@/assets/icons/arrow-right.svg";
 import { EmployeeBadge } from "@/components/employee-badge";
 import { badgeDataOf } from "@/components/employee-badge-data";
 import { PageContainer } from "@/components/layout/page-container";
+import { NoticeDialog } from "@/components/ui/confirm-dialog";
 import { track } from "@/lib/analytics";
 import { MENTOR_LIST_PARAMS } from "@/lib/mentor-list";
 import { toApiType } from "@/lib/role";
@@ -51,6 +52,8 @@ function MentorList() {
   /** 선배는 신청을 보낼 수 없다(`POST /cheers/request` 는 재학생만) */
   const { role } = useSession();
   const canApply = role === "student";
+  /** 선배가 사원증을 눌렀을 때 띄우는 안내(피그마 `현업자 간 커피챗 안내 모달` 1511:12243) */
+  const [mentorNoticeOpen, setMentorNoticeOpen] = useState(false);
 
   // 건수가 바뀌어 다시 받았을 때만 다시 센다. 새로고침 없이 오가는 이동은
   // 목록이 언마운트되지 않으므로(신청 오버레이가 위에 뜬다) 중복되지 않는다
@@ -109,12 +112,28 @@ function MentorList() {
           >
             {data.items.map((card) => (
               <li key={card.graduated_id}>
-                <MentorCard card={card} canApply={canApply} />
+                <MentorCard
+                  card={card}
+                  canApply={canApply}
+                  onBadgeClick={canApply ? undefined : () => setMentorNoticeOpen(true)}
+                />
               </li>
             ))}
           </ul>
         )}
       </PageContainer>
+
+      {/*
+       * 피그마 `현업자 간 커피챗 안내 모달`(1511:12243). 선배끼리의 커피챗은
+       * 아직 없어서, 사원증을 누르면 안내만 하고 닫는다. 카드마다 두지 않고
+       * 목록에 하나만 둔다 — 어느 카드를 눌러도 문구가 같다
+       */}
+      <NoticeDialog
+        open={mentorNoticeOpen}
+        onOpenChange={setMentorNoticeOpen}
+        title="현업자는 커피챗을 신청할 수 없어요"
+        description="현업자 간 커피챗 신청 기능은 현재 준비 중이에요"
+      />
     </>
   );
 }
@@ -126,10 +145,36 @@ function MentorList() {
  * 않는다 — 사원증 리디자인(가이드 §3.3)으로 신청 줄이 카드 **안**으로
  * 들어가면 이 분기도 그 자리로 옮겨 가기만 하면 된다.
  */
-function MentorCard({ card, canApply }: { card: CheersCard; canApply: boolean }) {
+function MentorCard({
+  card,
+  canApply,
+  onBadgeClick,
+}: {
+  card: CheersCard;
+  canApply: boolean;
+  /** 선배 시점에서만 준다. 사원증 자체를 눌러 안내 모달을 띄운다 */
+  onBadgeClick?: () => void;
+}) {
+  const badge = <EmployeeBadge data={badgeDataOf(card)} />;
+
   return (
     <div className="flex flex-col gap-3">
-      <EmployeeBadge data={badgeDataOf(card)} />
+      {onBadgeClick ? (
+        /*
+         * 사원증 본체는 Hover 에서도 모양이 그대로다(시안). 키보드로 왔을 때만
+         * 알 수 있게 focus 링을 카드 모서리에 맞춰 둘러 준다
+         */
+        <button
+          type="button"
+          onClick={onBadgeClick}
+          aria-label={`${card.nickname} 선배 사원증`}
+          className="focus-visible:ring-focus block w-full cursor-pointer rounded-lg text-left focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+        >
+          {badge}
+        </button>
+      ) : (
+        badge
+      )}
 
       {/*
        * 피그마 `Request action`. 카드에 인쇄되지 않는 웹 UI 라 사원증
