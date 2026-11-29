@@ -1,5 +1,5 @@
 import { useState } from "react";
-import catCheers from "@/assets/brand/cat-cheers.svg";
+import companyOffice from "@/assets/brand/company-office.svg";
 import linkedinIcon from "@/assets/icons/linkedin.svg";
 import { httpUrlOrNull } from "@/lib/profile-form";
 
@@ -11,8 +11,10 @@ import { httpUrlOrNull } from "@/lib/profile-form";
  * 두 화면의 데이터가 다른 DTO(`CheersCardDto` / `RequestGraduatedDto`)라
  * props 는 DTO 와 떼어 두었다. 호출부가 골라 넣는다.
  *
- * - 로고가 없으면(또는 못 받으면) 같은 60×40 칸에 2D 고양이를 둔다(D4-1).
- *   칸이 늘 있으므로 글자 위치는 로고 유무와 상관없이 같다.
+ * - 로고가 없으면(또는 못 받으면) 같은 60×40 칸에 사원증과 같은 "작은 오피스"
+ *   심볼을 둔다(피그마 `회사 로고 없음 · 세 가지 심볼` 01안). 정사각이라
+ *   `object-contain` 으로 40×40 이 되어 칸 가운데 선다. 칸이 늘 있으므로 글자
+ *   위치는 로고 유무와 상관없이 같다.
  * - 부서가 없으면 `{회사}` 만, 있으면 `{회사} · {부서}`.
  * - LinkedIn 은 다른 회원이 넣은 값이라 `http(s)` 만 링크로 그린다. 새 탭 —
  *   같은 탭으로 떠나면 대화상자가 닫힌다(신청 화면은 적던 질문도 사라진다).
@@ -41,7 +43,7 @@ export function MentorSummaryCard({
     <div className="bg-canvas border-line flex items-start gap-4 rounded-md border p-3">
       {/* 회사 이름이 바로 옆 글자라 로고는 꾸밈이다(사원증과 같다) */}
       <img
-        src={logo ?? catCheers}
+        src={logo ?? companyOffice}
         alt=""
         onError={logo ? () => setLogoFailed(true) : undefined}
         className="h-10 w-15 shrink-0 object-contain"
