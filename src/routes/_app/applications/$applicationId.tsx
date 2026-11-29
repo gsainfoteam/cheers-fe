@@ -15,6 +15,7 @@ import {
 import coffeeCupIcon from "@/assets/icons/coffee-cup.svg";
 import { AccessMessage } from "@/components/access-message";
 import { BrandCat } from "@/components/brand-cat";
+import { hashtagText } from "@/components/employee-badge-data";
 import { PageContainer } from "@/components/layout/page-container";
 import { MentorSummaryCard } from "@/components/mentor-summary-card";
 import { action } from "@/components/ui/action";
@@ -195,9 +196,9 @@ function StudentProfile({
       <dl>
         <ProfileRow label="이름" value={student.name} />
         <ProfileRow label="학과" value={student.department} />
-        {/* 여러 값은 `, `(D4-2), 빈 값은 흐린 `등록하지 않음` */}
-        <ProfileRow label="관심 분야" value={student.interests.join(", ") || null} />
-        <ProfileRow label="참여 활동" value={student.activities.join(", ") || null} />
+        {/* 여러 값은 선배 해시태그처럼 `#` 태그(D4-2 의 `, ` 에서 바꿈), 빈 값은 흐린 `등록하지 않음` */}
+        <ProfileRow label="관심 분야" value={hashtagText(student.interests) || null} />
+        <ProfileRow label="참여 활동" value={hashtagText(student.activities) || null} />
       </dl>
       <AttachmentGroup attachments={student.attachments} refresh={refreshAttachments} />
 

@@ -8,6 +8,7 @@ import {
   type ReceivedRequest,
   type SentRequest,
 } from "@/api";
+import { hashtagText } from "@/components/employee-badge-data";
 import { PageContainer } from "@/components/layout/page-container";
 import { action } from "@/components/ui/action";
 import { NoticeDialog } from "@/components/ui/confirm-dialog";
@@ -244,7 +245,7 @@ function ReceivedRow({ request }: { request: ReceivedRequest }) {
 
   const rows = [
     { label: "학과", value: request.department },
-    { label: "관심 분야", value: request.interests.join(", ") },
+    { label: "관심 분야", value: hashtagText(request.interests) },
   ];
 
   return (

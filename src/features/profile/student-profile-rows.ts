@@ -1,9 +1,7 @@
 import type { UserInfo } from "@/api";
+import { hashtagText } from "@/components/employee-badge-data";
 import { formatPhone } from "@/lib/profile-form";
 import { studentSharedEmailOf } from "./student-form";
-
-/** 여러 값(관심 분야 · 참여 활동)을 잇는 글자. 시안이 쉼표다(동기화 가이드 D4-2) */
-const LIST_SEPARATOR = ", ";
 
 type Row = { label: string; value: string | null };
 
@@ -24,8 +22,10 @@ export function studentBasicRowsOf(me: UserInfo): Row[] {
   return [
     { label: "이름", value: me.name ?? null },
     { label: "학과", value: profile?.department.name ?? null },
-    { label: "관심 분야", value: profile?.interests.join(LIST_SEPARATOR) || null },
-    { label: "참여 활동", value: profile?.activities.join(LIST_SEPARATOR) || null },
+    // 여러 값은 선배 해시태그처럼 `#` 을 붙여 띄어 쓴다(`#AI/데이터 #연구/R&D`).
+    // 원래 시안은 `, `(D4-2)였지만 태그인 게 보이도록 바꿨다
+    { label: "관심 분야", value: hashtagText(profile?.interests ?? []) || null },
+    { label: "참여 활동", value: hashtagText(profile?.activities ?? []) || null },
   ];
 }
 
