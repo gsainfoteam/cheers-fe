@@ -232,7 +232,7 @@ function FlippingBadge({
       className="focus-visible:ring-focus block w-full cursor-pointer rounded-lg text-left perspective-[1200px] focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
     >
       <div
-        className="grid transform-3d transition-transform ease-in-out motion-reduce:transition-none"
+        className="grid transform-3d transition-transform ease-[cubic-bezier(0,0,.58,1)] motion-reduce:transition-none"
         style={{
           transform: `rotateY(${rotation}deg)`,
           transitionDuration: `${FLIP_DURATION_MS}ms`,

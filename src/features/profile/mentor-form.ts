@@ -12,9 +12,19 @@ import { contactChannelsSchema } from "./contact-channel-form";
 
 /* ───────────────── 회사 · 부서 · 직무 (가입 · 수정 공통) ───────────────── */
 
+/**
+ * 회사명 · 직무 최대 글자 수. 사원증 한 줄에 들어가야 해서 백엔드가 30자로
+ * 묶었다(명세 `GraduatedInfoRequestDto.company_name` · `job` maxLength 30,
+ * 2026-11-30 `api:sync`). 칸의 `maxLength` 로 입력을 막지 않고 넘으면
+ * 문구를 띄운다 — 붙여 넣은 글이 소리 없이 잘리지 않게.
+ */
+export const WORK_TEXT_MAX = 30;
+export const COMPANY_TOO_LONG = `회사명은 ${WORK_TEXT_MAX}자 이내로 입력해 주세요.`;
+export const JOB_TOO_LONG = `직무는 ${WORK_TEXT_MAX}자 이내로 입력해 주세요.`;
+
 const workShape = {
   // 회사명은 검색 칸에서 고르거나, 결과가 없으면 친 이름 그대로 확정한다(선배 가이드 §2.4a)
-  company: z.string().trim().min(1, "회사명을 선택해 주세요.").max(128),
+  company: z.string().trim().min(1, "회사명을 선택해 주세요.").max(WORK_TEXT_MAX, COMPANY_TOO_LONG),
   /**
    * 검색 결과에서 골랐으면 그 회사의 id, 목록에 없어 직접 친 이름이면 null.
    * 보낼 때 `company_id` / `company_name` 을 가르는 값이다(`companyRequestOf`).
@@ -25,7 +35,7 @@ const workShape = {
    * 비었으면 보내지 않는다(`departmentRequestOf`)
    */
   department: z.string().trim().max(128),
-  job: z.string().trim().min(1, "직무를 입력해 주세요.").max(128),
+  job: z.string().trim().min(1, "직무를 입력해 주세요.").max(WORK_TEXT_MAX, JOB_TOO_LONG),
 };
 
 /* ───────────────── 가입 기본 정보 ───────────────── */

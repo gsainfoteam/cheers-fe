@@ -232,7 +232,12 @@ function BadgeShell({
   return (
     <div className={cn("@container w-full", className)}>
       <article
-        className="bg-surface border-line shadow-badge relative flex w-full flex-col overflow-clip"
+        // `wrap-anywhere` — 띄어쓰기 없는 긴 영문(`MachineLearningInfrastructureEngineer`)
+        // 도 카드 폭에서 꺾는다. 안 그러면 한 단어가 카드 밖으로 밀려 잘린다.
+        // `break-words` 로는 모자라다 — 글자 칸이 `items-start` 플렉스 아이템이라
+        // 폭을 단어 길이(min-content)로 잡아 버리는데, `anywhere` 만 그 값을 줄인다.
+        // 꺾을 자리가 따로 없을 때만 쓰이므로 띄어쓰기 · 한글 줄바꿈은 그대로다
+        className="bg-surface border-line shadow-badge relative flex w-full flex-col overflow-clip wrap-anywhere"
         style={
           {
             // ISO ID-1 세로 비율. 높이를 적지 않아도 폭만 정하면 따라온다

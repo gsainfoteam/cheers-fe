@@ -52,6 +52,7 @@ export function SearchSelect({
   open,
   onOpenChange,
   maxLength,
+  error,
   className,
 }: {
   label: string;
@@ -67,6 +68,11 @@ export function SearchSelect({
   open: boolean;
   onOpenChange: (open: boolean) => void;
   maxLength?: number;
+  /**
+   * 있으면 오류 상태. 닫힌 칸 아래, 열린 패널에서는 검색 입력 아래에 선다
+   * (`Field` 의 `error` 와 같은 자리 · 색)
+   */
+  error?: string;
   className?: string;
 }) {
   const id = useId();
@@ -176,12 +182,20 @@ export function SearchSelect({
         ref={triggerRef}
         type="button"
         aria-labelledby={labelId}
-        aria-describedby={value ? undefined : `${id}-placeholder`}
+        aria-describedby={
+          [!value && `${id}-placeholder`, error && !open && `${id}-message`]
+            .filter(Boolean)
+            .join(" ") || undefined
+        }
+        aria-invalid={error ? true : undefined}
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => onOpenChange(true)}
-        className="border-control bg-surface focus-visible:border-focus focus-visible:ring-focus flex h-13 w-full items-center gap-2 rounded-md border px-4 py-3.5 text-left focus-visible:ring-1 focus-visible:outline-none focus-visible:ring-inset"
+        className={cn(
+          "bg-surface focus-visible:border-focus focus-visible:ring-focus flex h-13 w-full items-center gap-2 rounded-md border px-4 py-3.5 text-left focus-visible:ring-1 focus-visible:outline-none focus-visible:ring-inset",
+          error ? "border-danger" : "border-control"
+        )}
       >
         {value ? (
           <span className="text-body text-ink flex-1 truncate">{value}</span>
@@ -198,6 +212,12 @@ export function SearchSelect({
           </>
         )}
       </button>
+
+      {error && !open ? (
+        <p id={`${id}-message`} role="alert" className="text-body-sm text-danger">
+          {error}
+        </p>
+      ) : null}
 
       {open ? (
         <div
@@ -259,6 +279,11 @@ export function SearchSelect({
               />
               <img src={searchBrandIcon} alt="" />
             </div>
+            {error ? (
+              <p role="alert" className="text-body-sm text-danger shrink-0">
+                {error}
+              </p>
+            ) : null}
 
             <div className="min-h-0 flex-1 overflow-y-auto">
               {results.length > 0 ? (
