@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import companyOffice from "@/assets/brand/company-office.svg";
 import signatureRibbon from "@/assets/landing/signature-ribbon.svg";
 import { cn } from "@/lib/utils";
@@ -95,12 +95,141 @@ export function EmployeeBadge({
         : data.companyLogo;
 
   return (
-    /*
-     * 바깥 한 겹이 있는 이유. `100cqw` 는 **조상** 컨테이너를 보고 풀린다 —
-     * `container-type` 을 카드 자신에게 걸면 카드의 테두리·모서리처럼 카드
-     * 자신에게 적는 값이 카드 폭이 아니라 뷰포트 폭으로 계산된다.
-     * 컨테이너를 한 겹 밖에 두면 카드와 그 안쪽이 모두 같은 기준을 본다.
-     */
+    <BadgeShell className={className}>
+      {/*
+       * 피그마 `Company identity`. 시안은 높이가 93.538(데스크톱 158, 같은
+       * 비율)로 고정이라 부서 줄이 있든 없든 닉네임이 같은 높이에 선다 — 한
+       * 줄에 놓인 카드끼리 이름 선이 맞는다. 회사명이 길어 두 줄이 되면 겹치지
+       * 않게 늘어나도록 최소 높이로 둔다
+       */}
+      <div className="flex min-h-[calc(93.538*var(--u))] flex-col items-start px-[calc(16*var(--u))] pt-[calc(26*var(--u))] gap-[calc(6*var(--u))]">
+        {logo === undefined ? null : logo === null ? (
+          /*
+           * 피그마 `Company symbol / office`(작은 오피스, 1332:9764 · 1332:9868).
+           * 로고 칸(69.858×24.865)을 쓰지 않고 정사각 심볼만 왼쪽에 둔다.
+           * 시안은 작은 카드 32 · 큰 카드 48 이다 — 32 를 비율대로 키우면 54 라
+           * 글자처럼 `@min-[220px]:` 로 두 벌을 쓴다. 두 크기의 SVG 는 같은
+           * 모양을 1.5배 한 것이라(선 1.33 ↔ 2) 48 짜리 한 장으로 둘 다 그린다.
+           * 회사명이 바로 아래 있으니 꾸밈 이미지로 둔다
+           */
+          <img
+            src={companyOffice}
+            alt=""
+            aria-hidden
+            decoding="async"
+            className="size-8 @min-[220px]:size-12"
+          />
+        ) : (
+          <img
+            src={logo}
+            alt=""
+            loading={logoLoading}
+            decoding="async"
+            // 받지 못하면 위 심볼로 바꾼다
+            onError={() => setLogoFailed(true)}
+            // 칸 안에서 왼쪽에 붙여 회사명과 같은 왼쪽 선에 맞춘다
+            className="h-[calc(24.865*var(--u))] w-[calc(69.858*var(--u))] object-contain object-left"
+          />
+        )}
+        {/*
+         * 피그마 `Company and Department`. 사이 간격은 작은 카드 0 · 큰 카드 4.
+         * 줄 높이 · 자간은 회사와 같은 값을 물려받는다
+         */}
+        <div className="text-ink-soft flex flex-col items-start leading-[18px] tracking-[-0.3px] @min-[220px]:gap-1 @min-[220px]:leading-[20px] @min-[220px]:tracking-normal">
+          {/* Badge/Company mobile 12/18/-0.3 Medium → 큰 카드 13/20 Medium */}
+          <p className="text-[12px] font-medium @min-[220px]:text-[13px]">{data.company}</p>
+          {/* 작은 카드 10/18 DemiLight(350) → 큰 카드 13/20 Regular */}
+          {data.department ? (
+            <p className="text-[10px] font-[350] @min-[220px]:text-[13px] @min-[220px]:font-normal">
+              {data.department}
+            </p>
+          ) : null}
+        </div>
+      </div>
+
+      {/* 피그마 `Identity` */}
+      <div className="flex w-full flex-col items-start px-[calc(16*var(--u))] pt-[calc(6*var(--u))] pb-[calc(12*var(--u))] gap-[calc(6*var(--u))]">
+        {/* Badge/Name mobile 20/28/-0.7 → 큰 카드 30/40/-1.2 */}
+        <p className="text-ink font-bold text-[20px] leading-[28px] tracking-[-0.7px] @min-[220px]:text-[30px] @min-[220px]:leading-[40px] @min-[220px]:tracking-[-1.2px]">
+          {data.nickname}
+        </p>
+        {/* Badge/Role mobile 14/20/-0.4 → 큰 카드 17/25 Medium. 두 줄 자리를 비워 둔다 */}
+        <p className="text-ink min-h-11 text-[14px] leading-[20px] tracking-[-0.4px] whitespace-pre-line @min-[220px]:min-h-12 @min-[220px]:text-[17px] @min-[220px]:leading-[25px] @min-[220px]:font-medium @min-[220px]:tracking-normal">
+          {data.role}
+        </p>
+        {/* Badge/Meta mobile 12/18/-0.4 → 큰 카드 13/20 */}
+        <p className="text-ink-soft min-h-5 text-[12px] leading-[18px] tracking-[-0.4px] whitespace-pre-wrap @min-[220px]:text-[13px] @min-[220px]:leading-[20px] @min-[220px]:tracking-normal">
+          {data.meta}
+        </p>
+      </div>
+
+      <PrintedSignature />
+      <AttachmentSlot />
+    </BadgeShell>
+  );
+}
+
+/**
+ * 사원증 뒷면. 피그마 `카드 뒷면`(1536:9945).
+ *
+ * 선배가 다른 선배의 사원증을 누르면 카드가 뒤집히며 이 면이 보인다 —
+ * 예전 `현업자 간 커피챗 안내 모달`(1511:12243)의 자리를 대신한다.
+ * 앞면과 같은 껍데기(비율 · 테두리 · 띠 · 목걸이 구멍)를 쓰고, 위쪽
+ * `Company identity` 자리에 안내 문구만 가운데 정렬로 둔다.
+ *
+ * 시안은 작은 카드(170.5)만 있다. 앞면처럼 글자만 `@min-[220px]:` 로 한 단계
+ * 키웠다 — 288 카드에서 18px 제목은 너무 작아 보여서다.
+ */
+export function EmployeeBadgeBack({
+  title,
+  description,
+  className,
+}: {
+  title: string;
+  description: string;
+  className?: string;
+}) {
+  return (
+    <BadgeShell className={className}>
+      {/*
+       * 피그마 `Company identity`(뒷면) — 남는 높이를 다 쓰고 가운데에 선다.
+       * 시안 좌우 여백은 16 이지만 그대로 두면 "현업자는 커피챗을" 한 줄이
+       * 테두리 두께만큼(0.5px) 모자라 세 줄로 꺾인다. 가운데 정렬이라 여백을
+       * 12 로 줄여도 눈에 띄지 않는다. 줄바꿈 자리는 문구의 `\n` 이 정한다
+       */}
+      <div className="flex flex-1 flex-col items-center justify-center px-[calc(12*var(--u))] pt-[calc(26*var(--u))] gap-[calc(16*var(--u))] text-center break-keep">
+        {/* Cheers / Heading/Card 18/26 Bold */}
+        <p className="text-ink w-full text-[18px] leading-[26px] font-bold whitespace-pre-line @min-[220px]:text-[24px] @min-[220px]:leading-[34px]">
+          {title}
+        </p>
+        {/* Cheers / Label/Small 12/16 Medium */}
+        <p className="text-ink-soft w-full text-[12px] leading-[16px] font-medium tracking-[0.024px] whitespace-pre-line @min-[220px]:text-[14px] @min-[220px]:leading-[20px]">
+          {description}
+        </p>
+      </div>
+
+      <PrintedSignature />
+      <AttachmentSlot />
+    </BadgeShell>
+  );
+}
+
+/**
+ * 앞 · 뒷면이 함께 쓰는 껍데기.
+ *
+ * 바깥 한 겹이 있는 이유. `100cqw` 는 **조상** 컨테이너를 보고 풀린다 —
+ * `container-type` 을 카드 자신에게 걸면 카드의 테두리·모서리처럼 카드
+ * 자신에게 적는 값이 카드 폭이 아니라 뷰포트 폭으로 계산된다.
+ * 컨테이너를 한 겹 밖에 두면 카드와 그 안쪽이 모두 같은 기준을 본다.
+ */
+function BadgeShell({
+  className,
+  children,
+}: {
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
     <div className={cn("@container w-full", className)}>
       <article
         className="bg-surface border-line shadow-badge relative flex w-full flex-col overflow-clip"
@@ -114,115 +243,58 @@ export function EmployeeBadge({
           } as CSSProperties
         }
       >
-        {/*
-         * 피그마 `Company identity`. 시안은 높이가 93.538(데스크톱 158, 같은
-         * 비율)로 고정이라 부서 줄이 있든 없든 닉네임이 같은 높이에 선다 — 한
-         * 줄에 놓인 카드끼리 이름 선이 맞는다. 회사명이 길어 두 줄이 되면 겹치지
-         * 않게 늘어나도록 최소 높이로 둔다
-         */}
-        <div className="flex min-h-[calc(93.538*var(--u))] flex-col items-start px-[calc(16*var(--u))] pt-[calc(26*var(--u))] gap-[calc(6*var(--u))]">
-          {logo === undefined ? null : logo === null ? (
-            /*
-             * 피그마 `Company symbol / office`(작은 오피스, 1332:9764 · 1332:9868).
-             * 로고 칸(69.858×24.865)을 쓰지 않고 정사각 심볼만 왼쪽에 둔다.
-             * 시안은 작은 카드 32 · 큰 카드 48 이다 — 32 를 비율대로 키우면 54 라
-             * 글자처럼 `@min-[220px]:` 로 두 벌을 쓴다. 두 크기의 SVG 는 같은
-             * 모양을 1.5배 한 것이라(선 1.33 ↔ 2) 48 짜리 한 장으로 둘 다 그린다.
-             * 회사명이 바로 아래 있으니 꾸밈 이미지로 둔다
-             */
-            <img
-              src={companyOffice}
-              alt=""
-              aria-hidden
-              decoding="async"
-              className="size-8 @min-[220px]:size-12"
-            />
-          ) : (
-            <img
-              src={logo}
-              alt=""
-              loading={logoLoading}
-              decoding="async"
-              // 받지 못하면 위 심볼로 바꾼다
-              onError={() => setLogoFailed(true)}
-              // 칸 안에서 왼쪽에 붙여 회사명과 같은 왼쪽 선에 맞춘다
-              className="h-[calc(24.865*var(--u))] w-[calc(69.858*var(--u))] object-contain object-left"
-            />
-          )}
-          {/*
-           * 피그마 `Company and Department`. 사이 간격은 작은 카드 0 · 큰 카드 4.
-           * 줄 높이 · 자간은 회사와 같은 값을 물려받는다
-           */}
-          <div className="text-ink-soft flex flex-col items-start leading-[18px] tracking-[-0.3px] @min-[220px]:gap-1 @min-[220px]:leading-[20px] @min-[220px]:tracking-normal">
-            {/* Badge/Company mobile 12/18/-0.3 Medium → 큰 카드 13/20 Medium */}
-            <p className="text-[12px] font-medium @min-[220px]:text-[13px]">{data.company}</p>
-            {/* 작은 카드 10/18 DemiLight(350) → 큰 카드 13/20 Regular */}
-            {data.department ? (
-              <p className="text-[10px] font-[350] @min-[220px]:text-[13px] @min-[220px]:font-normal">
-                {data.department}
-              </p>
-            ) : null}
-          </div>
-        </div>
-
-        {/* 피그마 `Identity` */}
-        <div className="flex w-full flex-col items-start px-[calc(16*var(--u))] pt-[calc(6*var(--u))] pb-[calc(12*var(--u))] gap-[calc(6*var(--u))]">
-          {/* Badge/Name mobile 20/28/-0.7 → 큰 카드 30/40/-1.2 */}
-          <p className="text-ink font-bold text-[20px] leading-[28px] tracking-[-0.7px] @min-[220px]:text-[30px] @min-[220px]:leading-[40px] @min-[220px]:tracking-[-1.2px]">
-            {data.nickname}
-          </p>
-          {/* Badge/Role mobile 14/20/-0.4 → 큰 카드 17/25 Medium. 두 줄 자리를 비워 둔다 */}
-          <p className="text-ink min-h-11 text-[14px] leading-[20px] tracking-[-0.4px] whitespace-pre-line @min-[220px]:min-h-12 @min-[220px]:text-[17px] @min-[220px]:leading-[25px] @min-[220px]:font-medium @min-[220px]:tracking-normal">
-            {data.role}
-          </p>
-          {/* Badge/Meta mobile 12/18/-0.4 → 큰 카드 13/20 */}
-          <p className="text-ink-soft min-h-5 text-[12px] leading-[18px] tracking-[-0.4px] whitespace-pre-wrap @min-[220px]:text-[13px] @min-[220px]:leading-[20px] @min-[220px]:tracking-normal">
-            {data.meta}
-          </p>
-        </div>
-
-        {/* 피그마 `Printed Cheers signature` — 카드 맨 아래 띠 */}
-        <div className="bg-brand-accent relative mt-auto h-[calc(42.625*var(--u))] w-full overflow-clip">
-          <img
-            src={signatureRibbon}
-            alt=""
-            aria-hidden
-            className="pointer-events-none absolute inset-0 size-full"
-          />
-          {/* Geist Bold 13.024/15.392/-1.2 */}
-          <p
-            className="text-ink absolute top-[calc(7.1*var(--u))] left-[calc(14.21*var(--u))] font-bold text-[calc(13.024*var(--u))] leading-[calc(15.392*var(--u))] tracking-[calc(-1.2*var(--u))]"
-            style={{ fontFamily: "var(--font-brand)" }}
-          >
-            cheers!
-          </p>
-          {/* Brand/Micro 를 카드 비율로 줄인 것 — Geist Mono 4.736/7.104/+0.592 */}
-          <p
-            className="text-ink absolute top-[calc(25.46*var(--u))] left-[calc(14.8*var(--u))] text-[calc(4.736*var(--u))] leading-[calc(7.104*var(--u))] tracking-[calc(0.592*var(--u))]"
-            style={{ fontFamily: "var(--font-mono)" }}
-          >
-            GIST ALUMNI
-          </p>
-          {/*
-           * 피그마 `Cheers brand seal` — 건배하는 고양이 인스턴스. 띠 세로
-           * 가운데, 왼쪽 127.12, 폭 31.83(높이는 비율로 27.15). 표시 폭은
-           * 모바일 카드 약 32px, 데스크톱 카드 약 54px 다.
-           */}
-          <BrandCat
-            sizes="54px"
-            className="absolute top-1/2 left-[calc(127.12*var(--u))] w-[calc(31.827*var(--u))] -translate-y-1/2"
-          />
-        </div>
-
-        {/* 피그마 `Die-cut attachment slot` — 목걸이 줄이 지나가는 구멍 */}
-        <div
-          className="bg-muted border-line absolute top-[calc(6.3*var(--u))] left-[calc(72.61*var(--u))] h-[calc(2.96*var(--u))] w-[calc(23.681*var(--u))]"
-          style={{
-            borderWidth: "calc(0.6 * var(--u))",
-            borderRadius: "calc(1.48 * var(--u))",
-          }}
-          />
+        {children}
       </article>
     </div>
+  );
+}
+
+function PrintedSignature() {
+  return (
+    // 피그마 `Printed Cheers signature` — 카드 맨 아래 띠
+    <div className="bg-brand-accent relative mt-auto h-[calc(42.625*var(--u))] w-full overflow-clip">
+      <img
+        src={signatureRibbon}
+        alt=""
+        aria-hidden
+        className="pointer-events-none absolute inset-0 size-full"
+      />
+      {/* Geist Bold 13.024/15.392/-1.2 */}
+      <p
+        className="text-ink absolute top-[calc(7.1*var(--u))] left-[calc(14.21*var(--u))] font-bold text-[calc(13.024*var(--u))] leading-[calc(15.392*var(--u))] tracking-[calc(-1.2*var(--u))]"
+        style={{ fontFamily: "var(--font-brand)" }}
+      >
+        cheers!
+      </p>
+      {/* Brand/Micro 를 카드 비율로 줄인 것 — Geist Mono 4.736/7.104/+0.592 */}
+      <p
+        className="text-ink absolute top-[calc(25.46*var(--u))] left-[calc(14.8*var(--u))] text-[calc(4.736*var(--u))] leading-[calc(7.104*var(--u))] tracking-[calc(0.592*var(--u))]"
+        style={{ fontFamily: "var(--font-mono)" }}
+      >
+        GIST ALUMNI
+      </p>
+      {/*
+       * 피그마 `Cheers brand seal` — 건배하는 고양이 인스턴스. 띠 세로
+       * 가운데, 왼쪽 127.12, 폭 31.83(높이는 비율로 27.15). 표시 폭은
+       * 모바일 카드 약 32px, 데스크톱 카드 약 54px 다.
+       */}
+      <BrandCat
+        sizes="54px"
+        className="absolute top-1/2 left-[calc(127.12*var(--u))] w-[calc(31.827*var(--u))] -translate-y-1/2"
+      />
+    </div>
+  );
+}
+
+function AttachmentSlot() {
+  return (
+    // 피그마 `Die-cut attachment slot` — 목걸이 줄이 지나가는 구멍
+    <div
+      className="bg-muted border-line absolute top-[calc(6.3*var(--u))] left-[calc(72.61*var(--u))] h-[calc(2.96*var(--u))] w-[calc(23.681*var(--u))]"
+      style={{
+        borderWidth: "calc(0.6 * var(--u))",
+        borderRadius: "calc(1.48 * var(--u))",
+      }}
+    />
   );
 }
