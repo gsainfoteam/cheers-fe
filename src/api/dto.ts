@@ -267,6 +267,11 @@ export const CheersCardSchema = z.object({
   last_active_at: z.string(),
   /** 현업자가 "희망하지 않음" 이면 false — 요청 버튼을 비활성화한다 */
   can_request: z.boolean(),
+  /**
+   * 같은 선배에게 다시 신청할 수 있는 시각(ISO 8601). 최근 7일 안에 신청한
+   * 적이 없거나 현업자가 조회하면 null (명세 2026-11-30 갱신)
+   */
+  retry_available_at: z.string().nullable(),
 });
 
 export const CheersListSchema = z.object({

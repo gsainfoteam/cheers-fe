@@ -1235,7 +1235,7 @@
             }
           },
           "409": {
-            "description": "현업자가 연락 설정을 희망하지 않음으로 해둠",
+            "description": "현업자가 연락 설정을 희망하지 않음으로 해둠, 또는 7일 안에 같은 현업자에게 이미 요청함 (본문에 retry_available_at)",
             "content": {
               "application/json": {
                 "schema": {
@@ -3524,6 +3524,106 @@
         ]
       }
     },
+    "/api/manager/v1/dashboard/coffee-chat/trend": {
+      "get": {
+        "operationId": "ManagerDashboardController_getCoffeeChatTrend",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagerDashboardCoffeeChatTrendDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "access token이 없거나 유효하지 않음",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "커피챗 신청 · 연락처 공유 일별(30일) · 주별(12주) 총량과 공유율",
+        "tags": [
+          "어드민 대시보드"
+        ]
+      }
+    },
+    "/api/manager/v1/dashboard/coffee-chat/message": {
+      "get": {
+        "operationId": "ManagerDashboardController_getCoffeeChatMessage",
+        "parameters": [
+          {
+            "name": "range",
+            "required": false,
+            "in": "query",
+            "description": "기간 지표의 집계 기간. 생략하면 30d",
+            "schema": {
+              "default": "30d",
+              "type": "string",
+              "enum": [
+                "7d",
+                "30d",
+                "90d"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagerDashboardCoffeeChatMessageDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "range 형식 오류",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "access token이 없거나 유효하지 않음",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "커피챗 신청 메시지 글자 수 평균과 분포",
+        "tags": [
+          "어드민 대시보드"
+        ]
+      }
+    },
     "/api/manager/v1/dashboard/member": {
       "get": {
         "operationId": "ManagerDashboardController_getMember",
@@ -3582,6 +3682,43 @@
           }
         ],
         "summary": "회원 현황",
+        "tags": [
+          "어드민 대시보드"
+        ]
+      }
+    },
+    "/api/manager/v1/dashboard/member/signup-trend": {
+      "get": {
+        "operationId": "ManagerDashboardController_getSignupTrend",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagerDashboardSignupTrendDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "access token이 없거나 유효하지 않음",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "가입 완료 수 일별(30일) · 주별(12주) 추이 (재학생 · 현업자)",
         "tags": [
           "어드민 대시보드"
         ]
@@ -6779,7 +6916,7 @@
           "company_name": {
             "type": "string",
             "description": "검색 결과에 원하는 회사가 없을 때 직접 입력한 이름. company_id와 둘 중 하나만.\n이미 등록된 표기(대소문자 · 공백 무시)면 그 회사로 저장, 아니면 새 회사로 등록되어 어드민 확인을 기다림",
-            "maxLength": 128
+            "maxLength": 30
           },
           "department": {
             "type": "string",
@@ -6788,7 +6925,7 @@
           },
           "job": {
             "type": "string",
-            "maxLength": 128
+            "maxLength": 30
           },
           "hashtags": {
             "description": "\"#\" 없이. 최대 5개, 각 1~20자, 중복 불가. 안 보내면 빈 배열로 교체",
@@ -6888,6 +7025,11 @@
           "can_request": {
             "type": "boolean",
             "description": "연락 설정이 \"희망하지 않음\"이면 false"
+          },
+          "retry_available_at": {
+            "type": "string",
+            "nullable": true,
+            "description": "같은 현업자에게 다시 요청할 수 있는 시각(ISO 8601). 최근 7일 안에 요청한 적이 없거나 현업자가 조회하면 null"
           }
         },
         "required": [
@@ -6900,7 +7042,8 @@
           "hashtags",
           "links",
           "last_active_at",
-          "can_request"
+          "can_request",
+          "retry_available_at"
         ]
       },
       "CreateRequestDto": {
@@ -8345,6 +8488,123 @@
           "monthly_requests"
         ]
       },
+      "DashboardCoffeeChatTrendPointDto": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "description": "일별은 Asia/Seoul 날짜, 주별은 그 주 월요일 (YYYY-MM-DD)"
+          },
+          "requested": {
+            "type": "number",
+            "description": "그 날 · 주에 들어온 신청 수"
+          },
+          "contact_shared": {
+            "type": "number",
+            "description": "그 날 · 주에 연락처를 공유한 수 (신청 시점과 무관)"
+          },
+          "share_rate": {
+            "type": "number",
+            "nullable": true,
+            "description": "contact_shared / requested. 신청이 없으면 null, 100%를 넘을 수 있음"
+          }
+        },
+        "required": [
+          "date",
+          "requested",
+          "contact_shared",
+          "share_rate"
+        ]
+      },
+      "ManagerDashboardCoffeeChatTrendDto": {
+        "type": "object",
+        "properties": {
+          "generated_at": {
+            "type": "string"
+          },
+          "daily": {
+            "description": "최근 30일. 없는 날은 0",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DashboardCoffeeChatTrendPointDto"
+            }
+          },
+          "weekly": {
+            "description": "최근 12주 (월요일 시작). 없는 주는 0",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DashboardCoffeeChatTrendPointDto"
+            }
+          }
+        },
+        "required": [
+          "generated_at",
+          "daily",
+          "weekly"
+        ]
+      },
+      "DashboardMessageBucketDto": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "min": {
+            "type": "number"
+          },
+          "max": {
+            "type": "number"
+          },
+          "count": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "label",
+          "min",
+          "max",
+          "count"
+        ]
+      },
+      "ManagerDashboardCoffeeChatMessageDto": {
+        "type": "object",
+        "properties": {
+          "range": {
+            "type": "string",
+            "enum": [
+              "7d",
+              "30d",
+              "90d"
+            ]
+          },
+          "generated_at": {
+            "type": "string"
+          },
+          "count": {
+            "type": "number",
+            "description": "메시지가 있는 신청 수"
+          },
+          "avg_length": {
+            "type": "number",
+            "nullable": true,
+            "description": "메시지 글자 수 평균. 메시지가 없으면 null"
+          },
+          "histogram": {
+            "description": "0~50, 51~100, 101~150, 151~200",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DashboardMessageBucketDto"
+            }
+          }
+        },
+        "required": [
+          "range",
+          "generated_at",
+          "count",
+          "avg_length",
+          "histogram"
+        ]
+      },
       "DashboardMemberTypeDto": {
         "type": "object",
         "properties": {
@@ -8406,6 +8666,53 @@
           "student",
           "graduated",
           "withdraw_pending"
+        ]
+      },
+      "DashboardSignupTrendPointDto": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "description": "일별은 Asia/Seoul 날짜, 주별은 그 주 월요일 (YYYY-MM-DD)"
+          },
+          "student": {
+            "type": "number"
+          },
+          "graduated": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "date",
+          "student",
+          "graduated"
+        ]
+      },
+      "ManagerDashboardSignupTrendDto": {
+        "type": "object",
+        "properties": {
+          "generated_at": {
+            "type": "string"
+          },
+          "daily": {
+            "description": "최근 30일. 없는 날은 0",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DashboardSignupTrendPointDto"
+            }
+          },
+          "weekly": {
+            "description": "최근 12주 (월요일 시작). 없는 주는 0",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DashboardSignupTrendPointDto"
+            }
+          }
+        },
+        "required": [
+          "generated_at",
+          "daily",
+          "weekly"
         ]
       },
       "DashboardNameCountDto": {
@@ -9357,7 +9664,7 @@
           "name": {
             "type": "string",
             "description": "화면에 나갈 회사 이름. 표기에도 자동으로 들어감",
-            "maxLength": 128
+            "maxLength": 30
           },
           "names": {
             "description": "함께 등록할 다른 표기 (예: 마이크로소프트, 마소, MS)",
@@ -9365,7 +9672,7 @@
             "type": "array",
             "items": {
               "type": "string",
-              "maxLength": 128
+              "maxLength": 30
             }
           }
         },
@@ -9471,7 +9778,7 @@
           "name": {
             "type": "string",
             "description": "회사 이름 변경. 새 이름은 표기에도 추가되고 기존 표기는 남음",
-            "maxLength": 128
+            "maxLength": 30
           },
           "needs_review": {
             "type": "boolean",
@@ -9484,7 +9791,7 @@
         "properties": {
           "name": {
             "type": "string",
-            "maxLength": 128
+            "maxLength": 30
           }
         },
         "required": [

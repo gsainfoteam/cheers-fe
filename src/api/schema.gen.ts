@@ -756,6 +756,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/manager/v1/dashboard/coffee-chat/trend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 커피챗 신청 · 연락처 공유 일별(30일) · 주별(12주) 총량과 공유율 */
+        get: operations["ManagerDashboardController_getCoffeeChatTrend"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/manager/v1/dashboard/coffee-chat/message": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 커피챗 신청 메시지 글자 수 평균과 분포 */
+        get: operations["ManagerDashboardController_getCoffeeChatMessage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/manager/v1/dashboard/member": {
         parameters: {
             query?: never;
@@ -765,6 +799,23 @@ export interface paths {
         };
         /** 회원 현황 */
         get: operations["ManagerDashboardController_getMember"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/manager/v1/dashboard/member/signup-trend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 가입 완료 수 일별(30일) · 주별(12주) 추이 (재학생 · 현업자) */
+        get: operations["ManagerDashboardController_getSignupTrend"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1497,6 +1548,8 @@ export interface components {
             last_active_at: string;
             /** @description 연락 설정이 "희망하지 않음"이면 false */
             can_request: boolean;
+            /** @description 같은 현업자에게 다시 요청할 수 있는 시각(ISO 8601). 최근 7일 안에 요청한 적이 없거나 현업자가 조회하면 null */
+            retry_available_at: string | null;
         };
         CreateRequestDto: {
             /** Format: uuid */
@@ -1950,6 +2003,40 @@ export interface components {
             /** @description 최근 6개월. 요청이 없는 달은 0 */
             monthly_requests: components["schemas"]["DashboardMonthlyRequestDto"][];
         };
+        DashboardCoffeeChatTrendPointDto: {
+            /** @description 일별은 Asia/Seoul 날짜, 주별은 그 주 월요일 (YYYY-MM-DD) */
+            date: string;
+            /** @description 그 날 · 주에 들어온 신청 수 */
+            requested: number;
+            /** @description 그 날 · 주에 연락처를 공유한 수 (신청 시점과 무관) */
+            contact_shared: number;
+            /** @description contact_shared / requested. 신청이 없으면 null, 100%를 넘을 수 있음 */
+            share_rate: number | null;
+        };
+        ManagerDashboardCoffeeChatTrendDto: {
+            generated_at: string;
+            /** @description 최근 30일. 없는 날은 0 */
+            daily: components["schemas"]["DashboardCoffeeChatTrendPointDto"][];
+            /** @description 최근 12주 (월요일 시작). 없는 주는 0 */
+            weekly: components["schemas"]["DashboardCoffeeChatTrendPointDto"][];
+        };
+        DashboardMessageBucketDto: {
+            label: string;
+            min: number;
+            max: number;
+            count: number;
+        };
+        ManagerDashboardCoffeeChatMessageDto: {
+            /** @enum {string} */
+            range: "7d" | "30d" | "90d";
+            generated_at: string;
+            /** @description 메시지가 있는 신청 수 */
+            count: number;
+            /** @description 메시지 글자 수 평균. 메시지가 없으면 null */
+            avg_length: number | null;
+            /** @description 0~50, 51~100, 101~150, 151~200 */
+            histogram: components["schemas"]["DashboardMessageBucketDto"][];
+        };
         DashboardMemberTypeDto: {
             /** @description 가입을 마친 회원 */
             active: number;
@@ -1968,6 +2055,19 @@ export interface components {
             graduated: components["schemas"]["DashboardMemberTypeDto"];
             /** @description 탈퇴 요청 후 유예기간 중인 회원 */
             withdraw_pending: number;
+        };
+        DashboardSignupTrendPointDto: {
+            /** @description 일별은 Asia/Seoul 날짜, 주별은 그 주 월요일 (YYYY-MM-DD) */
+            date: string;
+            student: number;
+            graduated: number;
+        };
+        ManagerDashboardSignupTrendDto: {
+            generated_at: string;
+            /** @description 최근 30일. 없는 날은 0 */
+            daily: components["schemas"]["DashboardSignupTrendPointDto"][];
+            /** @description 최근 12주 (월요일 시작). 없는 주는 0 */
+            weekly: components["schemas"]["DashboardSignupTrendPointDto"][];
         };
         DashboardNameCountDto: {
             name: string;
@@ -3218,7 +3318,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description 현업자가 연락 설정을 희망하지 않음으로 해둠 */
+            /** @description 현업자가 연락 설정을 희망하지 않음으로 해둠, 또는 7일 안에 같은 현업자에게 이미 요청함 (본문에 retry_available_at) */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -4637,6 +4737,74 @@ export interface operations {
             };
         };
     };
+    ManagerDashboardController_getCoffeeChatTrend: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ManagerDashboardCoffeeChatTrendDto"];
+                };
+            };
+            /** @description access token이 없거나 유효하지 않음 */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ManagerDashboardController_getCoffeeChatMessage: {
+        parameters: {
+            query?: {
+                /** @description 기간 지표의 집계 기간. 생략하면 30d */
+                range?: "7d" | "30d" | "90d";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ManagerDashboardCoffeeChatMessageDto"];
+                };
+            };
+            /** @description range 형식 오류 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description access token이 없거나 유효하지 않음 */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
     ManagerDashboardController_getMember: {
         parameters: {
             query?: {
@@ -4664,6 +4832,34 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description access token이 없거나 유효하지 않음 */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ManagerDashboardController_getSignupTrend: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ManagerDashboardSignupTrendDto"];
                 };
             };
             /** @description access token이 없거나 유효하지 않음 */

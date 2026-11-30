@@ -8,7 +8,11 @@ import { TagInput } from "@/components/ui/tag-input";
 import { nicknameProblem } from "@/lib/nickname";
 import { useDebouncedValue } from "@/lib/use-debounced-value";
 import { ContactChannelFields } from "./contact-channel-fields";
-import type { MentorFormValues } from "./mentor-form";
+import {
+  COMPANY_TOO_LONG,
+  WORK_TEXT_MAX,
+  type MentorFormValues,
+} from "./mentor-form";
 
 /**
  * 선배 프로필 칸 묶음 — 가입(기본 정보 · 추가 정보)과 정보 수정이 같은
@@ -18,6 +22,8 @@ import type { MentorFormValues } from "./mentor-form";
  *
  * **오류는 칸을 한 번 떠난 뒤에만 보인다**(`isTouched`). 빈 칸은 문구 없이
  * 저장 버튼만 막는다 — 아직 아무것도 안 쳤는데 빨간 칸이 서지 않게.
+ * 글자 수 초과(`too_big`)만은 예외로 치는 즉시 알린다 — 이미 넘게 친 뒤라
+ * 기다릴 까닭이 없다.
  */
 
 type Values = MentorFormValues;
@@ -122,10 +128,19 @@ export function MentorWorkFields() {
   const companies = query.trim() ? (search.data ?? []) : [];
   // 같은 이름이 둘 오면 칩 key 가 겹친다. 먼저 온 쪽을 쓴다
   const results = [...new Set(companies.map((company) => company.name))];
-  const error = (name: "department" | "job") => {
+  const error = (name: "company" | "department" | "job") => {
     const state = getFieldState(name, formState);
-    return state.isTouched ? state.error?.message : undefined;
+    return state.isTouched || state.error?.type === "too_big"
+      ? state.error?.message
+      : undefined;
   };
+  // 패널이 열린 동안은 아직 확정 전인 검색어를 본다. 넘긴 채로 확정하면
+  // 닫힌 칸 아래에 같은 문구가 남고 저장이 막힌다(스키마)
+  const companyError = open
+    ? query.trim().length > WORK_TEXT_MAX
+      ? COMPANY_TOO_LONG
+      : undefined
+    : error("company");
 
   return (
     <>
@@ -137,7 +152,7 @@ export function MentorWorkFields() {
             label="회사명"
             placeholder="회사명을 검색하여 선택하세요"
             searchTitle="회사명 검색"
-            maxLength={128}
+            error={companyError}
             value={field.value}
             onSelect={(value) => {
               // 결과 칩이면 그 회사의 id, 직접 친 이름이면 목록에 없으니 null
@@ -170,7 +185,6 @@ export function MentorWorkFields() {
         />
         <Field
           label="직무"
-          maxLength={128}
           placeholder="직무를 입력하세요"
           error={error("job")}
           className="lg:w-87"
