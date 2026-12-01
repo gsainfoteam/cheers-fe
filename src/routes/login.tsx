@@ -217,8 +217,7 @@ function RouteComponent() {
                   넘긴다 — 두면 `주세/요.` 처럼 어절 중간에서 끊긴다.
                   Tailwind `max-*` 는 `width <` 라서 376 으로 적었다 */}
               <br className="hidden max-[376px]:inline" />{" "}
-              {/* 시안의 강조 표시. 이미 로그인 화면이라 링크는 아니다 */}
-              <span className="text-brand underline">로그인</span>해 주세요.
+              로그인해 주세요.
             </p>
           </div>
 
