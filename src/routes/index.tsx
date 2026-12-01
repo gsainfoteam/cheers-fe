@@ -7,7 +7,7 @@ import arrowUpRightIcon from "@/assets/icons/arrow-up-right.svg";
  * 는 980 이지만 원본보다 키우지 않는다). `src` 는 srcset 을 모르는 환경용이고
  * 477 과 같은 파일로 합쳐진다.
  */
-import badgeSceneSrcset from "@/assets/landing/badge-scene.png?w=477;884&format=webp&as=srcset";
+import badgeSceneSrcset from "@/assets/landing/badge-scene.png?w=477;979&format=webp&as=srcset";
 import badgeSceneSrc from "@/assets/landing/badge-scene.png?w=477&format=webp";
 /*
  * 배경 그림은 시안이 폭마다 따로 그렸다 — 데스크톱은 빛이 오른쪽 사원증
@@ -167,7 +167,7 @@ function Hero() {
         <div className="flex w-full justify-center lg:min-w-0 lg:flex-1">
           {/*
            * 랜딩의 LCP 요소다. 그래서 lazy 를 걸지 않고 우선순위를 올린다.
-           * width/height 는 원본 비율(884×1372)을 미리 알려 자리를 잡아 두는
+           * width/height 는 원본 비율(490×760)을 미리 알려 자리를 잡아 두는
            * 용도다 — 없으면 이미지가 도착할 때 아래 섹션이 통째로 밀린다(CLS).
            * 실제 크기는 클래스가 정하고 `h-auto` 가 비율을 지킨다. 시안 크기
            * (238.4×370 / 489.7×760)를 최대 폭으로 두어 1024~1440 처럼 칸이
@@ -177,8 +177,8 @@ function Hero() {
             src={badgeSceneSrc}
             srcSet={badgeSceneSrcset}
             sizes="(min-width: 1024px) 490px, 239px"
-            width={884}
-            height={1372}
+            width={490}
+            height={760}
             fetchPriority="high"
             decoding="async"
             alt="취얼스 사원증 두 장이 걸린 그림"
@@ -208,7 +208,7 @@ const PREVIEW_BADGES: EmployeeBadgeData[] = [
   {
     companyLogo: samsungLogo,
     company: "삼성전자",
-    nickname: "반도체냥",
+    nickname: "반도체쿼카",
     role: "반도체 공정\n엔지니어",
     meta: "#전기전자  #3년차",
   },
@@ -229,7 +229,7 @@ const PREVIEW_BADGES: EmployeeBadgeData[] = [
   {
     companyLogo: samsungLogo,
     company: "삼성전자",
-    nickname: "데이터냥",
+    nickname: "데이터헌터",
     role: "데이터 분석가",
     meta: "#AI  #산업기능요원",
   },
