@@ -20,7 +20,7 @@ jobs:
           VITE_AMPLITUDE_API_KEY: ${{ secrets.VITE_AMPLITUDE_API_KEY }}
         run: |
           bun install --frozen-lockfile
-          bun run build -- --mode production
+          bun run build -- --mode prod
       - name: Deploy cheers-fe-prod
         uses: cloudflare/wrangler-action@v3
         with:
