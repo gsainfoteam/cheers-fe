@@ -173,6 +173,7 @@ function Hero() {
            * (238.4×370 / 489.7×760)를 최대 폭으로 두어 1024~1440 처럼 칸이
            * 좁을 때는 같이 줄어든다. `sizes` 는 위 max-w 두 값과 같아야 한다.
            */}
+          <div className="relative w-full max-w-[238.4px] lg:max-w-[489.7px]">
           <img
             src={badgeSceneSrc}
             srcSet={badgeSceneSrcset}
@@ -182,8 +183,15 @@ function Hero() {
             fetchPriority="high"
             decoding="async"
             alt="취얼스 사원증 두 장이 걸린 그림"
-            className="h-auto w-full max-w-[238.4px] lg:max-w-[489.7px]"
+            draggable={false}
+            className="select-none h-auto w-full animate-[badge-float_4.5s_ease-in-out_infinite] motion-reduce:animate-none"
           />
+          {/* 바닥 그림자 — 사원증이 내려오면 커지고 올라가면 작아진다(badge-float 와 같은 주기) */}
+          <span
+            aria-hidden
+            className="absolute -bottom-12 left-1/2 h-16 w-4/5 -translate-x-1/2 animate-[badge-shadow_4.5s_ease-in-out_infinite] bg-[radial-gradient(closest-side,rgb(34_32_28/0.45),transparent)] motion-reduce:animate-none"
+          />
+          </div>
         </div>
       </PageContainer>
     </section>

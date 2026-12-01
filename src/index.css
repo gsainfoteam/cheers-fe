@@ -42,3 +42,18 @@
 :root {
   color-scheme: light;
 }
+
+/* 랜딩 히어로 사원증이 위아래로 천천히 떠다닌다 */
+@keyframes badge-float {
+  50% {
+    transform: translateY(-24px);
+  }
+}
+
+/* 사원증이 가장 높이 올라갔을 때 그림자는 가장 작고 옅다 */
+@keyframes badge-shadow {
+  50% {
+    opacity: 0.6;
+    transform: scale(0.7);
+  }
+}
