@@ -1,0 +1,30 @@
+name: Production Deploy
+
+on:
+  release:
+    types:
+      - released
+  workflow_dispatch:
+
+jobs:
+  production-deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      deployments: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: oven-sh/setup-bun@v2
+      - name: Build
+        env:
+          VITE_AMPLITUDE_API_KEY: ${{ secrets.VITE_AMPLITUDE_API_KEY }}
+        run: |
+          bun install --frozen-lockfile
+          bun run build -- --mode production
+      - name: Deploy cheers-fe-prod
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CF_API_TOKEN }}
+          accountId: ${{ secrets.CF_ACCOUNT_ID }}
+          command: pages deploy dist --project-name cheers-fe-prod --branch main
+          gitHubToken: ${{ github.token }}
