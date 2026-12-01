@@ -2,12 +2,12 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import arrowUpRightIcon from "@/assets/icons/arrow-up-right.svg";
 /*
  * 피그마 `Cheers / Landing art / 3D employee badges`(1218:9067 / 1218:9071).
- * 원본 PNG 는 884×1372 세로형이다. 표시 폭이 모바일 238.4 / 데스크톱 489.7
- * 이라 2배 밀도까지만 내보낸다 — 477(모바일 2x)과 원본 폭 884(데스크톱 2x
- * 는 980 이지만 원본보다 키우지 않는다). `src` 는 srcset 을 모르는 환경용이고
+ * 원본 PNG 는 979×1520 세로형이다. 표시 폭이 모바일 238.4 / 데스크톱 489.7
+ * 이라 2배 밀도까지만 내보낸다 — 477(모바일 2x)과 원본 폭 979(데스크톱 2x
+ * 는 979.4 이지만 원본보다 키우지 않는다). `src` 는 srcset 을 모르는 환경용이고
  * 477 과 같은 파일로 합쳐진다.
  */
-import badgeSceneSrcset from "@/assets/landing/badge-scene.png?w=477;884&format=webp&as=srcset";
+import badgeSceneSrcset from "@/assets/landing/badge-scene.png?w=477;979&format=webp&as=srcset";
 import badgeSceneSrc from "@/assets/landing/badge-scene.png?w=477&format=webp";
 /*
  * 배경 그림은 시안이 폭마다 따로 그렸다 — 데스크톱은 빛이 오른쪽 사원증
@@ -167,23 +167,31 @@ function Hero() {
         <div className="flex w-full justify-center lg:min-w-0 lg:flex-1">
           {/*
            * 랜딩의 LCP 요소다. 그래서 lazy 를 걸지 않고 우선순위를 올린다.
-           * width/height 는 원본 비율(884×1372)을 미리 알려 자리를 잡아 두는
+           * width/height 는 원본 비율(490×760)을 미리 알려 자리를 잡아 두는
            * 용도다 — 없으면 이미지가 도착할 때 아래 섹션이 통째로 밀린다(CLS).
            * 실제 크기는 클래스가 정하고 `h-auto` 가 비율을 지킨다. 시안 크기
            * (238.4×370 / 489.7×760)를 최대 폭으로 두어 1024~1440 처럼 칸이
            * 좁을 때는 같이 줄어든다. `sizes` 는 위 max-w 두 값과 같아야 한다.
            */}
+          <div className="relative w-full max-w-[238.4px] lg:max-w-[489.7px]">
           <img
             src={badgeSceneSrc}
             srcSet={badgeSceneSrcset}
             sizes="(min-width: 1024px) 490px, 239px"
-            width={884}
-            height={1372}
+            width={490}
+            height={760}
             fetchPriority="high"
             decoding="async"
             alt="취얼스 사원증 두 장이 걸린 그림"
-            className="h-auto w-full max-w-[238.4px] lg:max-w-[489.7px]"
+            draggable={false}
+            className="select-none h-auto w-full animate-[badge-float_4.5s_ease-in-out_infinite] motion-reduce:animate-none"
           />
+          {/* 바닥 그림자 — 사원증이 내려오면 커지고 올라가면 작아진다(badge-float 와 같은 주기) */}
+          <span
+            aria-hidden
+            className="absolute -bottom-12 left-1/2 h-16 w-4/5 -translate-x-1/2 animate-[badge-shadow_4.5s_ease-in-out_infinite] bg-[radial-gradient(closest-side,rgb(34_32_28/0.45),transparent)] motion-reduce:animate-none"
+          />
+          </div>
         </div>
       </PageContainer>
     </section>
@@ -208,7 +216,7 @@ const PREVIEW_BADGES: EmployeeBadgeData[] = [
   {
     companyLogo: samsungLogo,
     company: "삼성전자",
-    nickname: "반도체냥",
+    nickname: "반도체쿼카",
     role: "반도체 공정\n엔지니어",
     meta: "#전기전자  #3년차",
   },
@@ -229,7 +237,7 @@ const PREVIEW_BADGES: EmployeeBadgeData[] = [
   {
     companyLogo: samsungLogo,
     company: "삼성전자",
-    nickname: "데이터냥",
+    nickname: "데이터헌터",
     role: "데이터 분석가",
     meta: "#AI  #산업기능요원",
   },
