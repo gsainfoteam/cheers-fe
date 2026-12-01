@@ -2,9 +2,9 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import arrowUpRightIcon from "@/assets/icons/arrow-up-right.svg";
 /*
  * 피그마 `Cheers / Landing art / 3D employee badges`(1218:9067 / 1218:9071).
- * 원본 PNG 는 884×1372 세로형이다. 표시 폭이 모바일 238.4 / 데스크톱 489.7
- * 이라 2배 밀도까지만 내보낸다 — 477(모바일 2x)과 원본 폭 884(데스크톱 2x
- * 는 980 이지만 원본보다 키우지 않는다). `src` 는 srcset 을 모르는 환경용이고
+ * 원본 PNG 는 979×1520 세로형이다. 표시 폭이 모바일 238.4 / 데스크톱 489.7
+ * 이라 2배 밀도까지만 내보낸다 — 477(모바일 2x)과 원본 폭 979(데스크톱 2x
+ * 는 979.4 이지만 원본보다 키우지 않는다). `src` 는 srcset 을 모르는 환경용이고
  * 477 과 같은 파일로 합쳐진다.
  */
 import badgeSceneSrcset from "@/assets/landing/badge-scene.png?w=477;979&format=webp&as=srcset";
