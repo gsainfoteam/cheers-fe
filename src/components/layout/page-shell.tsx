@@ -16,8 +16,9 @@ import { SiteHeader, type HeaderKind } from "./site-header";
  * 둘 다 "이 화면이 어떤 헤더를 쓰는지" 를 한눈에 안 보이게 만든다.
  * 그래서 구간을 소유한 라우트가 자기 `kind` 를 직접 적는다.
  *
- * 쓰는 곳은 다섯 군데다. 공개 구간 세 라우트(`/`, `/login`,
- * `/auth/callback`)와 레이아웃 라우트 둘(`onboarding`, `_app`).
+ * 쓰는 곳은 여섯 군데다. 공개 구간 세 라우트(`/`, `/login`,
+ * `/auth/callback`), 레이아웃 라우트 둘(`onboarding`, `_app`), 그리고 개정
+ * 약관 재동의(`/consent`) — 거기서는 본문 없이 모달 뒤 배경으로만 쓴다.
  * **공개 라우트를 새로 만들면 여기를 같이 입혀야 한다.**
  *
  * 바탕색은 `body` 가 이미 `bg-canvas` 다(토큰 파일 `@layer base`).

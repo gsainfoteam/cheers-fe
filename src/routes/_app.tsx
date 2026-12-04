@@ -13,9 +13,11 @@ export const Route = createFileRoute("/_app")({
   beforeLoad: async ({ context, location }) => {
     const me = await requireSession(context.queryClient, location);
 
-    // 가입이 끝나지 않았으면 본편에 들어올 수 없다. 어느 단계로 보낼지는
-    // `/onboarding` 의 가드가 서버의 next_step 을 보고 정한다
     if (me.next_step) throw redirect({ to: "/onboarding" });
+
+    if (me.consent_required) {
+      throw redirect({ to: "/consent", search: { redirect: location.href } });
+    }
 
     return { me };
   },
