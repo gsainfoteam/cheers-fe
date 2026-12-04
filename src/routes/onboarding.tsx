@@ -22,6 +22,10 @@ export const Route = createFileRoute("/onboarding")({
     // 선배 둘러보기로 이어진다(학생·선배 공통)
     if (!me.next_step) throw redirect({ to: "/mentors" });
 
+    // `consent_required` 는 일부러 보지 않는다. 가입 중 약관이 개정돼도
+    // 서버가 `next_step = consent` 가 아니면 동의를 403 으로 거절해서, 약관
+    // 화면으로 보내면 갇힌다. 가입을 마치면 `_app` 가드가 `/consent` 로 보낸다
+
     // 단계를 앞서갔거나, 유형이 다른 쪽 화면을 열었을 때
     if (!isAllowed(me.type, me.next_step, location.pathname)) {
       throw redirect({ to: entryPath(me.type, me.next_step) });
