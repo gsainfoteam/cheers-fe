@@ -24,6 +24,7 @@ import closingGlowDesktop from "@/assets/landing/closing-glow-desktop.svg";
 import hyundaiLogo from "@/assets/landing/logos/hyundai.png?w=240&h=84&fit=inside&format=webp";
 import samsungLogo from "@/assets/landing/logos/samsung.png?w=240&h=84&fit=inside&format=webp";
 import skHynixLogo from "@/assets/landing/logos/sk-hynix.png?w=240&h=84&fit=inside&format=webp";
+import LGLogo from "@/assets/landing/logos/LG.png?w=240&h=84&fit=inside&format=webp"
 import {
   EmployeeBadge,
   type EmployeeBadgeData,
@@ -235,8 +236,8 @@ const PREVIEW_BADGES: EmployeeBadgeData[] = [
     meta: "#컴퓨터공학  #2년차",
   },
   {
-    companyLogo: samsungLogo,
-    company: "삼성전자",
+    companyLogo: LGLogo,
+    company: "LG전자",
     nickname: "데이터헌터",
     role: "데이터 분석가",
     meta: "#AI  #산업기능요원",
