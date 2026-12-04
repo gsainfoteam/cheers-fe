@@ -1,11 +1,12 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useState } from "react";
 import { Link, Outlet, createFileRoute } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { cheersListQuery, type CheersCard } from "@/api";
 import arrowRight from "@/assets/icons/arrow-right.svg";
-import { EmployeeBadge, EmployeeBadgeBack } from "@/components/employee-badge";
+import { EmployeeBadge } from "@/components/employee-badge";
 import { badgeDataOf } from "@/components/employee-badge-data";
 import { PageContainer } from "@/components/layout/page-container";
+import { NoticeDialog } from "@/components/ui/confirm-dialog";
 import { track } from "@/lib/analytics";
 import { MENTOR_LIST_PARAMS } from "@/lib/mentor-list";
 import { toApiType } from "@/lib/role";
@@ -51,6 +52,8 @@ function MentorList() {
   /** 선배는 신청을 보낼 수 없다(`POST /cheers/request` 는 재학생만) */
   const { role } = useSession();
   const canApply = role === "student";
+  /** 선배가 사원증을 눌렀을 때 띄우는 안내(피그마 `현업자 간 커피챗 안내 모달` 1511:12243) */
+  const [mentorNoticeOpen, setMentorNoticeOpen] = useState(false);
 
   // 건수가 바뀌어 다시 받았을 때만 다시 센다. 새로고침 없이 오가는 이동은
   // 목록이 언마운트되지 않으므로(신청 오버레이가 위에 뜬다) 중복되지 않는다
@@ -109,12 +112,28 @@ function MentorList() {
           >
             {data.items.map((card) => (
               <li key={card.graduated_id}>
-                <MentorCard card={card} canApply={canApply} />
+                <MentorCard
+                  card={card}
+                  canApply={canApply}
+                  onBadgeClick={canApply ? undefined : () => setMentorNoticeOpen(true)}
+                />
               </li>
             ))}
           </ul>
         )}
       </PageContainer>
+
+      {/*
+       * 피그마 `현업자 간 커피챗 안내 모달`(1511:12243). 선배끼리의 커피챗은
+       * 아직 없어서, 사원증을 누르면 안내만 하고 닫는다. 카드마다 두지 않고
+       * 목록에 하나만 둔다 — 어느 카드를 눌러도 문구가 같다
+       */}
+      <NoticeDialog
+        open={mentorNoticeOpen}
+        onOpenChange={setMentorNoticeOpen}
+        title="현업자는 커피챗을 신청할 수 없어요"
+        description="현업자 간 커피챗 신청 기능은 현재 준비 중이에요"
+      />
     </>
   );
 }
@@ -129,15 +148,33 @@ function MentorList() {
 function MentorCard({
   card,
   canApply,
+  onBadgeClick,
 }: {
   card: CheersCard;
   canApply: boolean;
+  /** 선배 시점에서만 준다. 사원증 자체를 눌러 안내 모달을 띄운다 */
+  onBadgeClick?: () => void;
 }) {
   const badge = <EmployeeBadge data={badgeDataOf(card)} />;
 
   return (
     <div className="flex flex-col gap-3">
-      {canApply ? badge : <FlippingBadge card={card}>{badge}</FlippingBadge>}
+      {onBadgeClick ? (
+        /*
+         * 사원증 본체는 Hover 에서도 모양이 그대로다(시안). 키보드로 왔을 때만
+         * 알 수 있게 focus 링을 카드 모서리에 맞춰 둘러 준다
+         */
+        <button
+          type="button"
+          onClick={onBadgeClick}
+          aria-label={`${card.nickname} 선배 사원증`}
+          className="focus-visible:ring-focus block w-full cursor-pointer rounded-lg text-left focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+        >
+          {badge}
+        </button>
+      ) : (
+        badge
+      )}
 
       {/*
        * 피그마 `Request action`. 카드에 인쇄되지 않는 웹 UI 라 사원증
@@ -165,102 +202,6 @@ function MentorCard({
     </div>
   );
 }
-
-/** 뒤집히는 데 걸리는 시간(ms). 한 번 돌 때마다 이만큼 걸린다 */
-const FLIP_DURATION_MS = 700;
-/** 누른 뒤 뒷면을 보여 주다 앞면으로 돌아오기까지(ms). 뒤집히는 시간을 포함한다 */
-const BACK_HOLD_MS = 3500;
-
-/**
- * 선배 시점의 사원증. 누르면 카드가 **반시계 방향**(위에서 내려다볼 때)으로
- * 돌아 뒷면(피그마 `카드 뒷면` 1536:9945)의 안내를 보여 주고, 3.5초 뒤 같은
- * 방향으로 한 바퀴를 마저 돌아 앞면으로 돌아온다. 예전 `현업자 간 커피챗 안내
- * 모달`(1511:12243)을 대신한다 — 선배끼리의 커피챗은 아직 없어서 안내만 한다.
- *
- * ## 방향
- *
- * CSS `rotateY(+θ)` 는 카드 오른쪽 끝이 화면 안쪽으로, 왼쪽 끝이 앞으로 나오게
- * 돈다 — 위에서 내려다보면 반시계 방향이다. 돌아올 때 `-180` 으로 되감으면
- * 시계 방향이 되므로 각도를 **계속 더해** 간다(0 → 180 → 360 → …). 그래서
- * 상태는 앞/뒤 여부가 아니라 누적 각도이고, 앞/뒤는 각도에서 계산한다.
- *
- * ## 앞뒤 겹치기
- *
- * 두 면을 같은 격자 칸에 겹쳐 둔다. 뒷면은 미리 `rotateY(180deg)` 로 뒤집어
- * 두고, 둘 다 `backface-visibility: hidden` 이라 카드가 돈 만큼 한쪽만 보인다.
- * 높이는 두 면의 비율이 같아서(ISO ID-1) 격자가 알아서 맞춘다.
- *
- * 뒷면은 3.5초 뒤 저절로 돌아오지만, 그 전에 한 번 더 누르면 바로 앞면으로
- * 돌아온다(이때 남은 타이머는 취소한다). 동작 줄이기를 켠 사용자에게는 돌지 않고 바로 면이 바뀐다.
- */
-function FlippingBadge({
-  card,
-  children,
-}: {
-  card: CheersCard;
-  /** 앞면 사원증 */
-  children: ReactNode;
-}) {
-  const [rotation, setRotation] = useState(0);
-  const showingBack = rotation % 360 === 180;
-  const timer = useRef<number | undefined>(undefined);
-
-  useEffect(() => () => window.clearTimeout(timer.current), []);
-
-  function flip() {
-    // 앞면으로 돌아가는 길이 둘이다: 3.5초 타이머, 뒷면에서 한 번 더 누르기.
-    // 어느 쪽이든 같은 방향으로 180 을 더하고, 남은 타이머는 치운다 — 안 치우면
-    // 직접 돌려놓은 뒤에 타이머가 또 터져 앞면이 다시 뒷면으로 넘어간다
-    window.clearTimeout(timer.current);
-    setRotation((r) => r + 180);
-    if (!showingBack) {
-      timer.current = window.setTimeout(() => {
-        setRotation((r) => r + 180);
-      }, BACK_HOLD_MS);
-    }
-  }
-
-  return (
-    /*
-     * 사원증 본체는 Hover 에서도 모양이 그대로다(시안). 키보드로 왔을 때만
-     * 알 수 있게 focus 링을 카드 모서리에 맞춰 둘러 준다
-     */
-    <button
-      type="button"
-      onClick={flip}
-      aria-label={`${card.nickname} 선배 사원증`}
-      className="focus-visible:ring-focus block w-full cursor-pointer rounded-lg text-left perspective-[1200px] focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
-    >
-      <div
-        className="grid transform-3d transition-transform ease-[cubic-bezier(0,0,.58,1)] motion-reduce:transition-none"
-        style={{
-          transform: `rotateY(${rotation}deg)`,
-          transitionDuration: `${FLIP_DURATION_MS}ms`,
-        }}
-      >
-        <div className="col-start-1 row-start-1 backface-hidden" aria-hidden={showingBack}>
-          {children}
-        </div>
-        <div
-          className="col-start-1 row-start-1 rotate-y-180 backface-hidden"
-          aria-hidden={!showingBack}
-        >
-          <EmployeeBadgeBack title={MENTOR_NOTICE_TITLE} description={MENTOR_NOTICE_DESCRIPTION} />
-        </div>
-      </div>
-      {/* 화면 읽기 프로그램에는 뒤집힌 순간 안내를 읽어 준다 */}
-      <span role="status" className="sr-only">
-        {showingBack
-          ? `${MENTOR_NOTICE_TITLE}. ${MENTOR_NOTICE_DESCRIPTION}`.replaceAll("\n", " ")
-          : ""}
-      </span>
-    </button>
-  );
-}
-
-/** 피그마 `카드 뒷면`(1536:9945) 문구. `\n` 은 시안의 줄바꿈 자리다 */
-const MENTOR_NOTICE_TITLE = "현업자는 커피챗을\n신청할 수 없어요";
-const MENTOR_NOTICE_DESCRIPTION = "현업자 간 커피챗 기능은\n현재 준비 중이에요";
 
 /** 시안 `Request action` — 높이 48, 위쪽 테두리만 있다 */
 const REQUEST_ACTION =

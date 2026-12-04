@@ -170,52 +170,7 @@ export function EmployeeBadge({
 }
 
 /**
- * 사원증 뒷면. 피그마 `카드 뒷면`(1536:9945).
- *
- * 선배가 다른 선배의 사원증을 누르면 카드가 뒤집히며 이 면이 보인다 —
- * 예전 `현업자 간 커피챗 안내 모달`(1511:12243)의 자리를 대신한다.
- * 앞면과 같은 껍데기(비율 · 테두리 · 띠 · 목걸이 구멍)를 쓰고, 위쪽
- * `Company identity` 자리에 안내 문구만 가운데 정렬로 둔다.
- *
- * 시안은 작은 카드(170.5)만 있다. 앞면처럼 글자만 `@min-[220px]:` 로 한 단계
- * 키웠다 — 288 카드에서 18px 제목은 너무 작아 보여서다.
- */
-export function EmployeeBadgeBack({
-  title,
-  description,
-  className,
-}: {
-  title: string;
-  description: string;
-  className?: string;
-}) {
-  return (
-    <BadgeShell className={className}>
-      {/*
-       * 피그마 `Company identity`(뒷면) — 남는 높이를 다 쓰고 가운데에 선다.
-       * 시안 좌우 여백은 16 이지만 그대로 두면 "현업자는 커피챗을" 한 줄이
-       * 테두리 두께만큼(0.5px) 모자라 세 줄로 꺾인다. 가운데 정렬이라 여백을
-       * 12 로 줄여도 눈에 띄지 않는다. 줄바꿈 자리는 문구의 `\n` 이 정한다
-       */}
-      <div className="flex flex-1 flex-col items-center justify-center px-[calc(12*var(--u))] pt-[calc(26*var(--u))] gap-[calc(16*var(--u))] text-center break-keep">
-        {/* Cheers / Heading/Card 18/26 Bold */}
-        <p className="text-ink w-full text-[18px] leading-[26px] font-bold whitespace-pre-line @min-[220px]:text-[24px] @min-[220px]:leading-[34px]">
-          {title}
-        </p>
-        {/* Cheers / Label/Small 12/16 Medium */}
-        <p className="text-ink-soft w-full text-[12px] leading-[16px] font-medium tracking-[0.024px] whitespace-pre-line @min-[220px]:text-[14px] @min-[220px]:leading-[20px]">
-          {description}
-        </p>
-      </div>
-
-      <PrintedSignature />
-      <AttachmentSlot />
-    </BadgeShell>
-  );
-}
-
-/**
- * 앞 · 뒷면이 함께 쓰는 껍데기.
+ * 사원증 껍데기 — 비율 · 테두리 · 모서리.
  *
  * 바깥 한 겹이 있는 이유. `100cqw` 는 **조상** 컨테이너를 보고 풀린다 —
  * `container-type` 을 카드 자신에게 걸면 카드의 테두리·모서리처럼 카드
