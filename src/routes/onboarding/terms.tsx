@@ -10,35 +10,15 @@ import {
   DialogBodySkeleton,
   ResponsiveDialog,
 } from "@/components/ui/responsive-dialog";
-import { embedUrl, isLegalDoc, type LegalDoc } from "@/lib/legal";
+import { isLegalDoc, toEmbedUrl, type LegalDoc } from "@/lib/legal";
 import { cn } from "@/lib/utils";
 
-/**
- * 약관 동의. 피그마 `Cheers / 약관 동의`(334:6123 / 334:6011).
- *
- * 학생/선배 공통이다 — 항목 데이터만 서버가 role 에 맞춰 내려준다.
- *
- * 두 폭의 차이는 로그인 화면과 같은 꼴이다. 모바일은 한 줄로 쌓고 카드
- * 껍데기가 없다. 데스크톱은 2열(왼쪽 제목+단계, 오른쪽 카드)이다.
- * **순서도 바뀐다** — 모바일은 단계 막대가 제목 위에 오고, 데스크톱은
- * 제목 아래로 내려간다. 그래서 `order` 로 자리를 바꾼다.
- */
+
 export const Route = createFileRoute("/onboarding/terms")({
   loader: ({ context }) => context.queryClient.ensureQueryData(consentListQuery()),
   component: RouteComponent,
 });
 
-/**
- * 서버가 주는 `type` 은 자유 문자열이라 사람이 읽을 이름을 코드가 들고 있다.
- * 본문 주소는 `lib/legal.ts` 가 들고 있다(푸터와 같은 곳).
- *
- * 서버가 실제로 주는 값은 `tos` / `privacy` 다(`7a9596a` 에서 확인). 모르는
- * 값이 오면 이름은 `type` 을, 본문은 서버가 준 `url` 을 그대로 쓴다 — 빈칸
- * 보다는 낫고, 화면에서 바로 드러난다.
- *
- * 이름은 체크 줄과 다이얼로그 제목에 쓰고, 피그마 시안 문구 그대로다
- * (`828:8731` / `828:8732`, `335:6380` / `335:6561`, 동기화 01장 D1-2).
- */
 const CONSENT_LABEL: Record<LegalDoc, string> = {
   tos: "서비스 이용약관",
   privacy: "개인정보 수집·이용 동의",
@@ -53,9 +33,13 @@ function labelOf(consent: Consent): string {
   return consent.is_required ? `[필수] ${name}` : name;
 }
 
-/** iframe 에 넣을 본문 주소. 약관 사이트 자체 헤더가 빠진 `/embedded/` 판이다 */
+/**
+ * iframe 에 넣을 본문 주소. 서버가 준 `url` 을 쓴다 — 약관이 개정되면 서버가
+ * 새 버전 주소를 주므로, 보여주는 본문과 동의하는 `version` 이 어긋나지 않는다.
+ * 약관 사이트 자체 헤더가 빠진 `/embedded/` 판으로 바꿔 넣는다
+ */
 function urlOf(consent: Consent): string {
-  return isLegalDoc(consent.type) ? embedUrl(consent.type) : consent.url;
+  return toEmbedUrl(consent.url);
 }
 
 function RouteComponent() {
@@ -200,14 +184,17 @@ function TermsFrame({ title, src }: { title: string; src: string }) {
 
   return (
     <>
-      <iframe
-        src={src}
-        title={`${title} 전문`}
-        onLoad={() => setLoaded(true)}
-        sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
-        referrerPolicy="strict-origin-when-cross-origin"
-        className="absolute inset-0 size-full border-0"
-      />
+      {/* iframe 안은 다른 사이트라 스타일을 못 넣는다. 바깥에 헤더와 같은 여백을 준다 */}
+      <div className="absolute inset-0 px-5 py-4 lg:px-8 lg:py-5">
+        <iframe
+          src={src}
+          title={`${title} 전문`}
+          onLoad={() => setLoaded(true)}
+          sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
+          referrerPolicy="strict-origin-when-cross-origin"
+          className="size-full border-0"
+        />
+      </div>
       {loaded ? null : (
         // 기본 본문 영역과 같은 여백 — `bleed` 라서 여기서 직접 준다
         <div className="bg-surface absolute inset-0 flex flex-col gap-6 px-5 py-6 lg:px-8">
