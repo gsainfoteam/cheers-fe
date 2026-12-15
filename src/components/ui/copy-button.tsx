@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import checkIcon from "@/assets/icons/check.svg";
 import { cn } from "@/lib/utils";
 
@@ -11,16 +11,18 @@ import { cn } from "@/lib/utils";
 export function CopyButton({ value, label }: { value: string; label: string }) {
   const [copied, setCopied] = useState(false);
 
-  useEffect(() => {
-    if (!copied) return;
-    const timer = window.setTimeout(() => setCopied(false), 2000);
-    return () => window.clearTimeout(timer);
-  }, [copied]);
+  const timer = useRef<number>(undefined);
+
+  // 언마운트하면 남은 타이머를 지운다
+  useEffect(() => () => window.clearTimeout(timer.current), []);
 
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(value);
       setCopied(true);
+      // 성공할 때마다 2초를 새로 센다
+      window.clearTimeout(timer.current);
+      timer.current = window.setTimeout(() => setCopied(false), 2000);
     } catch {
       // 복사 권한이 없으면 값이 화면에 보이므로 그대로 둔다
     }
