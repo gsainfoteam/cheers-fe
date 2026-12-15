@@ -106,9 +106,10 @@ export function ResponsiveDialog({
             </div>
             <Dialog.Close
               aria-label="닫기"
-              className="flex size-11 shrink-0 items-center justify-center p-2.5"
+              // 피그마 Ghost 버튼 상태: hover·pressed 는 muted 바탕, focus 는 2px focus 테두리
+              className="hover:bg-muted active:bg-muted focus-visible:ring-focus flex size-11 shrink-0 items-center justify-center rounded-md focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset"
             >
-              <img src={closeIcon} alt="" className="size-6" />
+              <img src={closeIcon} alt="" className="size-3.5" />
             </Dialog.Close>
           </div>
 
@@ -118,7 +119,7 @@ export function ResponsiveDialog({
           {bleed ? (
             <div className="relative min-h-0 flex-1">{children}</div>
           ) : (
-            <div className="min-h-0 flex-1 overflow-y-auto">
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
               <div className="flex flex-col gap-6 px-5 py-6 lg:px-8">
                 {description ? (
                   <div aria-hidden className="text-body-sm text-ink-soft lg:hidden">

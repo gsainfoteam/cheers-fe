@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Dialog } from "@base-ui/react/dialog";
 import type { ErrorComponentProps } from "@tanstack/react-router";
 import { Link, Outlet, createFileRoute, useNavigate } from "@tanstack/react-router";
@@ -12,20 +12,23 @@ import {
   type ReceivedRequestDetail,
   type SharedContact,
 } from "@/api";
-import coffeeCupIcon from "@/assets/icons/coffee-cup.svg";
+import companyOffice from "@/assets/brand/company-office.svg";
+import checkIcon from "@/assets/icons/check.svg";
+import chevronDownIcon from "@/assets/icons/chevron-down.svg";
+import openNewWindowIcon from "@/assets/icons/open-new-window.svg";
 import { AccessMessage } from "@/components/access-message";
 import { BrandCat } from "@/components/brand-cat";
 import { hashtagText } from "@/components/employee-badge-data";
 import { PageContainer } from "@/components/layout/page-container";
-import { MentorSummaryCard } from "@/components/mentor-summary-card";
 import { action } from "@/components/ui/action";
 import { AttachmentGroup } from "@/components/ui/attachment-group";
+import { CopyButton } from "@/components/ui/copy-button";
 import { PROMPT_POPUP } from "@/components/ui/confirm-dialog";
 import { ProfileRow } from "@/components/ui/profile-row";
 import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
 import { studentProfileRowsOf } from "@/features/profile/student-profile-rows";
 import { mySharedContactOf } from "@/lib/mentor-contact";
-import { digitsOf, formatPhone } from "@/lib/profile-form";
+import { digitsOf, formatPhone, httpUrlOrNull } from "@/lib/profile-form";
 import { useSession } from "@/lib/session";
 import { cn } from "@/lib/utils";
 
@@ -103,10 +106,10 @@ function RouteComponent() {
        * 확인 중이라(D5-20) 사실인 첫 문장만 둔다
        */
       description="신청 당시의 정보에요. 현재 프로필과 다를 수 있어요."
-      // 시안 1000×702. 버튼 줄은 기본값(닫기 하나)이 시안과 같다
-      className="lg:h-175.5 lg:w-250"
-      // 데스크톱 시안은 버튼 줄 위 구분선이 없다
-      actionsDivider="mobile"
+      // 시안 너비 1000. 높이는 내용만큼 늘고 최대는 화면 높이 − 96(기본 max-h)
+      className="lg:h-auto lg:w-250"
+      // 2순위 개선안: 하단 버튼 줄 없음. 닫기는 헤더 X · Esc · 바깥 클릭
+      actions={false}
     >
       <SentDetail applicationId={applicationId} />
     </ResponsiveDialog>
@@ -399,6 +402,11 @@ function ContactStudentDialog({
   );
 }
 
+/**
+ * 보낸 신청 내용(2순위 개선안, CRF-74). 맨 위에 선배 연락처 카드, 그 아래
+ * `내가 보낸 신청`(궁금한 점 · 전달한 내 정보) 아코디언 — 공유 전·후 모두
+ * 접힌 채 시작한다. 모달을 다시 열면 이 컴포넌트가 새로 서므로 다시 접힌다.
+ */
 function SentDetail({ applicationId }: { applicationId: string }) {
   const queryClient = useQueryClient();
   const { data: me } = useSuspenseQuery(userInfoQuery());
@@ -416,76 +424,248 @@ function SentDetail({ applicationId }: { applicationId: string }) {
     ).student?.profile?.attachments ?? [];
 
   return (
-    <div className="flex flex-col gap-6 lg:flex-row">
-      <div className="flex min-w-0 flex-1 flex-col gap-6 lg:gap-4">
-        {withdrawn ? (
-          <WithdrawnMentorCard />
-        ) : (
-          <>
-            <MentorSummaryCard
-              name={
-                shared
-                  ? `${graduated.nickname}(${shared.name}) 선배`
-                  : `${graduated.nickname} 선배`
-              }
-              company={graduated.company}
-              department={graduated.department}
-              job={graduated.job}
-              logoUrl={graduated.company_logo_url}
-              linkedinUrl={graduated.links[0]}
-            />
-            <MentorContact contact={shared} />
-          </>
-        )}
-
-        <h3 className="text-card-title text-ink">궁금한 점</h3>
-        <p
-        data-amp-mask
-        className="bg-canvas border-brand-accent text-body text-ink border-l-2 px-4 py-3 break-words whitespace-pre-wrap"
-      >
-          {request.message}
-        </p>
-      </div>
-
-      <div className="flex min-w-0 flex-1 flex-col gap-3 lg:gap-4">
-        <h3 className="text-card-title text-ink">전달한 내 정보</h3>
-        <dl>
-          {studentProfileRowsOf(me).map((row) => (
-            <ProfileRow key={row.label} label={row.label} value={row.value} />
-          ))}
-        </dl>
-        <AttachmentGroup
-          attachments={me.student?.profile?.attachments ?? []}
-          refresh={refreshAttachments}
+    <>
+      {withdrawn ? (
+        <WithdrawnMentorCard />
+      ) : (
+        <MentorContactCard
+          graduated={graduated}
+          shared={shared}
+          nameWithReal={
+            shared
+              ? `${graduated.nickname}(${shared.name}) 선배`
+              : `${graduated.nickname} 선배`
+          }
         />
+      )}
+
+      <SentRequestAccordion>
+        <div className="flex flex-col gap-6 lg:flex-row lg:gap-10">
+          <div className="flex min-w-0 flex-1 flex-col gap-3 lg:gap-4">
+            <h3 className="text-card-title text-ink">궁금한 점</h3>
+            <p
+              data-amp-mask
+              className="bg-canvas border-brand-accent text-body text-ink border-l-2 px-4 py-3 break-words whitespace-pre-wrap"
+            >
+              {request.message}
+            </p>
+          </div>
+
+          <div className="flex min-w-0 flex-1 flex-col gap-3 lg:gap-4">
+            <h3 className="text-card-title text-ink">전달한 내 정보</h3>
+            <dl>
+              {studentProfileRowsOf(me).map((row) => (
+                <ProfileRow key={row.label} label={row.label} value={row.value} />
+              ))}
+            </dl>
+            <AttachmentGroup
+              attachments={me.student?.profile?.attachments ?? []}
+              refresh={refreshAttachments}
+            />
+          </div>
+        </div>
+      </SentRequestAccordion>
+    </>
+  );
+}
+
+/**
+ * 피그마 `선배 연락처 · 공유됨 (강조 카드)` / `· 공유 전`. 공유 후엔 주황 강조
+ * 카드 + 이메일·전화 줄(복사 버튼), 공유 전엔 연한 카드 + 기다리는 중 안내.
+ */
+function MentorContactCard({
+  graduated,
+  shared,
+  nameWithReal,
+}: {
+  graduated: {
+    company: string;
+    department?: string | null;
+    job: string;
+    company_logo_url?: string | null;
+    links: string[];
+  };
+  shared: SharedContact | null;
+  nameWithReal: string;
+}) {
+  const [logoFailed, setLogoFailed] = useState(false);
+  const logo = !logoFailed ? graduated.company_logo_url : null;
+  const linkedin = httpUrlOrNull(graduated.links[0]);
+  const phone = shared?.phone ? formatPhone(shared.phone) : null;
+
+  return (
+    <section
+      className={cn(
+        "flex flex-col gap-3 rounded-lg border p-4 lg:p-6",
+        shared ? "bg-subtle border-brand-accent" : "bg-canvas border-line"
+      )}
+    >
+      {shared ? (
+        <div className="flex flex-col gap-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="border-brand-accent bg-surface text-label-sm text-brand flex items-center gap-1 rounded-full border px-2.5 py-1 font-bold">
+              <img src={checkIcon} alt="" className="size-3.5" />
+              연락처 공유됨
+            </span>
+            <h3 className="text-h3 text-ink">선배가 연락처를 공유했어요</h3>
+          </div>
+          <p className="text-body-sm text-ink-soft">
+            선배에게 먼저 연락해 커피챗 일정을 잡아보세요.
+          </p>
+        </div>
+      ) : (
+        <span className="bg-muted text-label-sm text-ink-soft flex items-center gap-1 self-start rounded-full px-2.5 py-1 font-bold">
+          <ClockIcon className="size-3.5" />
+          연락처 기다리는 중
+        </span>
+      )}
+
+      <div className="bg-surface border-line flex flex-col rounded-md border">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 p-4">
+          {/* 회사 이름이 바로 옆 글자라 로고는 꾸밈이다 */}
+          <img
+            src={logo ?? companyOffice}
+            alt=""
+            onError={logo ? () => setLogoFailed(true) : undefined}
+            className="h-10 w-15 shrink-0 object-contain"
+          />
+          <div className="flex min-w-0 flex-1 flex-col">
+            <p className="text-body text-ink break-words">{nameWithReal}</p>
+            <p className="text-body-sm text-ink-soft break-words">
+              {[graduated.company, graduated.department, graduated.job]
+                .filter(Boolean)
+                .join(" · ")}
+            </p>
+          </div>
+          {linkedin ? (
+            <a
+              href={linkedin}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-body-sm text-brand flex items-center gap-1 underline max-lg:w-full max-lg:pl-19"
+            >
+              LinkedIn 프로필 보기
+              <img src={openNewWindowIcon} alt="" className="size-4" />
+              <span className="sr-only">(새 탭에서 열림)</span>
+            </a>
+          ) : null}
+        </div>
+
+        {shared ? (
+          <dl>
+            <ContactLine label="이메일" value={shared.email} />
+            <ContactLine label="전화번호" value={phone} />
+          </dl>
+        ) : null}
       </div>
+
+      {shared ? null : (
+        <p className="text-body-sm text-ink-soft">
+          선배가 연락처를 공유하면 여기에 표시되고, 이메일·알림톡으로도 알려드려요.
+        </p>
+      )}
+    </section>
+  );
+}
+
+/** 값이 없으면 흐린 `등록하지 않음` 만 두고 복사 버튼은 없앤다 */
+function ContactLine({ label, value }: { label: string; value: string | null }) {
+  return (
+    <div className="border-line flex min-h-11 items-center gap-3 border-t px-4 py-1.5 lg:min-h-12">
+      <dt className="text-label-sm text-ink-soft w-16 shrink-0 lg:w-20">{label}</dt>
+      <dd
+        className={cn(
+          "text-body min-w-0 flex-1 break-all",
+          value ? "text-ink" : "text-ink-faint"
+        )}
+      >
+        {value ?? "등록하지 않음"}
+      </dd>
+      {value ? <CopyButton value={value} label={label} /> : null}
     </div>
   );
 }
 
-function MentorContact({ contact }: { contact: SharedContact | null }) {
+/**
+ * 피그마 `내가 보낸 신청 (접힘/펼침)`. 머리 전체가 버튼이다. 펼치면 모달이
+ * 최대 높이까지 늘고, 펼친 내용이 스크롤 영역 밖이면 부드럽게 끌어온다 — 다 들어
+ * 오면 끝이 보이게, 화면보다 길면 머리가 맨 위에 오게.
+ */
+function SentRequestAccordion({ children }: { children: React.ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLElement>(null);
+  const reduced =
+    typeof window !== "undefined" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const toggle = () => {
+    const next = !open;
+    setOpen(next);
+    if (!next) return;
+    // 전환(200ms)이 끝난 뒤의 높이로 맞춘다
+    window.setTimeout(
+      () => {
+        const el = ref.current;
+        const scroller = el?.closest<HTMLElement>(".overflow-y-auto");
+        if (!el || !scroller) return;
+        el.scrollIntoView({
+          block: el.offsetHeight > scroller.clientHeight ? "start" : "nearest",
+          behavior: reduced ? "auto" : "smooth",
+        });
+      },
+      reduced ? 0 : 200
+    );
+  };
+
   return (
-    <section className="flex flex-col">
-      <h3 className="text-card-title text-ink flex items-center">
-        <img src={coffeeCupIcon} alt="" className="size-6 shrink-0" />
-        선배 연락처
-      </h3>
-      {contact ? (
-        <dl>
-          <ProfileRow label="이메일" value={contact.email} />
-          <ProfileRow
-            label="전화번호"
-            value={contact.phone ? formatPhone(contact.phone) : null}
-          />
-        </dl>
-      ) : (
-        <p className="border-line text-label-sm text-ink-soft flex h-20 items-center justify-center border-b py-2.5 text-center">
-          선배가 연락처를 공유하면
-          <br />
-          여기에 공개돼요
-        </p>
-      )}
+    <section ref={ref} className="bg-surface border-line scroll-m-4 rounded-lg border">
+      <button
+        type="button"
+        onClick={toggle}
+        aria-expanded={open}
+        className="flex w-full items-center gap-3 px-5 py-4 text-left"
+      >
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="text-card-title text-ink">내가 보낸 신청</span>
+          <span className="text-body-sm text-ink-soft">궁금한 점 · 전달한 내 정보</span>
+        </span>
+        <img
+          src={chevronDownIcon}
+          alt=""
+          className={cn(
+            "size-5 shrink-0 transition-transform duration-200 motion-reduce:transition-none",
+            open && "rotate-180"
+          )}
+        />
+      </button>
+      <div
+        className={cn(
+          "grid transition-[grid-template-rows] duration-200 motion-reduce:transition-none",
+          open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
+        )}
+      >
+        <div className="min-h-0 overflow-hidden" inert={!open}>
+          <div className="border-line border-t p-5">{children}</div>
+        </div>
+      </div>
     </section>
+  );
+}
+
+function ClockIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      aria-hidden
+      viewBox="0 0 14 14"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.2"
+      strokeLinecap="round"
+      className={className}
+    >
+      <circle cx="7" cy="7" r="5.5" />
+      <path d="M7 4v3l2 1.2" />
+    </svg>
   );
 }
 
