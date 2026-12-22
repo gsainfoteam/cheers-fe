@@ -15,3 +15,17 @@ export function formatDate(iso: string): string {
   const day = String(date.getDate()).padStart(2, "0");
   return `${date.getFullYear()}.${month}.${day}`;
 }
+
+/**
+ * `2026.10.12 09:05` — "이때부터 할 수 있다" 를 알리는 자리.
+ *
+ * 초를 버리면 안내한 시각에 눌러도 아직 막혀 있을 수 있어 분 단위로 **올린다**.
+ */
+export function formatDateTime(iso: string): string {
+  const date = new Date(Math.ceil(new Date(iso).getTime() / 60_000) * 60_000);
+  if (Number.isNaN(date.getTime())) return "";
+
+  const hour = String(date.getHours()).padStart(2, "0");
+  const minute = String(date.getMinutes()).padStart(2, "0");
+  return `${formatDate(date.toISOString())} ${hour}:${minute}`;
+}

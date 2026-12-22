@@ -21,6 +21,7 @@ export const keys = {
   companySearch: (q: string) => ["company", "search", q] as const,
 
   cheers: ["cheers"] as const,
+  cheersLists: ["cheers", "list"] as const,
   cheersList: (params: { sort?: string; page?: number; size?: number }) =>
     ["cheers", "list", params] as const,
 

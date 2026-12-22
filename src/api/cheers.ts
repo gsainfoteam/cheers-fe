@@ -14,7 +14,7 @@ import {
   SentRequestDetailSchema,
   ShareContactResultSchema,
 } from "./dto";
-import { unwrap } from "./errors";
+import { isApiError, unwrap } from "./errors";
 import { keys, type PageParams } from "./keys";
 import type { Body } from "./types";
 
@@ -116,9 +116,13 @@ export function receivedRequestQuery(id: string) {
 /**
  * 커피챗 요청 (재학생).
  *
- * 409 는 현업자가 연락 설정을 "희망하지 않음" 으로 바꾼 경우다. 목록의
- * `can_request` 가 false 면 버튼을 미리 막되, 목록을 받은 뒤 설정이 바뀔 수
+ * 409 는 두 가지다. 현업자가 연락 설정을 "희망하지 않음" 으로 바꿨거나, 7일
+ * 안에 같은 현업자에게 이미 신청했거나(본문에 `retry_available_at`). 목록의
+ * `can_request` · `retry_available_at` 으로 미리 막되, 목록을 받은 뒤 바뀔 수
  * 있으니 409 처리도 함께 둬야 한다.
+ *
+ * 성공하거나 409 를 받으면 카드의 그 두 값이 낡은 것이므로 목록을 다시 받는다.
+ * 신청 완료 화면으로 넘어가는 걸 붙잡지 않도록 끝나기를 기다리지는 않는다.
  */
 export function useRequestCheers() {
   const queryClient = useQueryClient();
@@ -129,7 +133,15 @@ export function useRequestCheers() {
         await api.POST("/api/v1/cheers/request", { body }),
         CheersRequestResultSchema
       ),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: keys.sent }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: keys.cheersLists });
+      return queryClient.invalidateQueries({ queryKey: keys.sent });
+    },
+    onError: (error) => {
+      if (isApiError(error) && error.status === 409) {
+        void queryClient.invalidateQueries({ queryKey: keys.cheersLists });
+      }
+    },
   });
 }
 

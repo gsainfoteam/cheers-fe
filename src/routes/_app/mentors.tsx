@@ -29,7 +29,7 @@ import { cn } from "@/lib/utils";
  * 상세 열람 규칙이고, 단계 3이 만든 `ResponsiveDialog` 가 그걸 한다.
  *
  * 학생/선배 모두 같은 목록을 본다. 신청 가능 여부는 카드의 `can_request` 와
- * 신청 화면이 가른다.
+ * 신청 화면이 가른다. 7일 재신청 제한(이슈 #113) 안내도 신청 화면이 띄운다.
  */
 export const Route = createFileRoute("/_app/mentors")({
   loader: ({ context }) =>
@@ -156,6 +156,13 @@ function MentorCard({
   onBadgeClick?: () => void;
 }) {
   const badge = <EmployeeBadge data={badgeDataOf(card)} />;
+  /**
+   * 최근 7일 안에 신청한 선배. 사원증을 눌러도 신청 화면으로 가고, 그 화면이
+   * 폼 대신 언제부터 다시 신청할 수 있는지 알린다. 그사이 시각이 지났으면
+   * 그대로 신청 폼이 열린다 — 판정은 신청 화면 한 곳에서만 한다
+   */
+  const recentlyApplied =
+    canApply && card.can_request && card.retry_available_at !== null;
 
   return (
     <div className="flex flex-col gap-3">
@@ -168,10 +175,19 @@ function MentorCard({
           type="button"
           onClick={onBadgeClick}
           aria-label={`${card.nickname} 선배 사원증`}
-          className="focus-visible:ring-focus block w-full cursor-pointer rounded-lg text-left focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+          className={cn(BADGE_ACTION, "cursor-pointer text-left")}
         >
           {badge}
         </button>
+      ) : recentlyApplied ? (
+        <Link
+          to="/mentors/$mentorId/apply"
+          params={{ mentorId: card.graduated_id }}
+          aria-label={`${card.nickname} 선배 사원증`}
+          className={BADGE_ACTION}
+        >
+          {badge}
+        </Link>
       ) : (
         badge
       )}
@@ -202,6 +218,10 @@ function MentorCard({
     </div>
   );
 }
+
+/** 누를 수 있는 사원증. 포커스 링만 카드 모서리에 맞춰 두른다 */
+const BADGE_ACTION =
+  "focus-visible:ring-focus block w-full rounded-lg focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none";
 
 /** 시안 `Request action` — 높이 48, 위쪽 테두리만 있다 */
 const REQUEST_ACTION =

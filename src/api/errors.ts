@@ -4,7 +4,7 @@ import type { z } from "zod";
  * API 가 2xx 가 아닌 응답을 줬을 때 던지는 에러.
  *
  * 화면은 대부분 `status` 로 분기한다. 명세의 에러 표가 상태 코드로만
- * 구분되기 때문이다 — 409 는 "현업자가 희망하지 않음", 429 는 "재전송 대기",
+ * 구분되기 때문이다 — 404 는 "현업자를 찾을 수 없음", 429 는 "재전송 대기",
  * 410 은 "인증코드 만료" 같은 식으로.
  */
 export class ApiError extends Error {
@@ -111,6 +111,15 @@ export function remainingAttemptsOf(error: unknown): number | undefined {
  */
 export function retryAvailableAtOf(error: unknown): string | undefined {
   const value = field(error, 429, "retry_available_at");
+  return typeof value === "string" ? value : undefined;
+}
+
+/**
+ * 커피챗 신청 409 가 "7일 안에 같은 선배에게 이미 신청함" 이면 다시 신청할 수
+ * 있는 시각(ISO 8601)을 꺼낸다. 선배가 신청을 받지 않는 409 에는 이 값이 없다.
+ */
+export function reapplyAvailableAtOf(error: unknown): string | undefined {
+  const value = field(error, 409, "retry_available_at");
   return typeof value === "string" ? value : undefined;
 }
 
