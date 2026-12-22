@@ -26,6 +26,7 @@ export {
   isApiError,
   isContractError,
   isEmailAlreadyRegistered,
+  reapplyAvailableAtOf,
   remainingAttemptsOf,
   retryAvailableAtOf,
   unwrap,

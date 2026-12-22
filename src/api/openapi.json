@@ -9672,7 +9672,7 @@
             "type": "array",
             "items": {
               "type": "string",
-              "maxLength": 30
+              "maxLength": 60
             }
           }
         },
@@ -9791,7 +9791,7 @@
         "properties": {
           "name": {
             "type": "string",
-            "maxLength": 30
+            "maxLength": 60
           }
         },
         "required": [

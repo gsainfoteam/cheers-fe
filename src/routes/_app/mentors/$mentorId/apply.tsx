@@ -4,6 +4,7 @@ import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import {
   cheersListQuery,
   isApiError,
+  reapplyAvailableAtOf,
   useRequestCheers,
   userInfoQuery,
   type CheersCard,
@@ -12,10 +13,13 @@ import openNewWindowIcon from "@/assets/icons/open-new-window.svg";
 import { MentorSummaryCard } from "@/components/mentor-summary-card";
 import { action } from "@/components/ui/action";
 import { AttachmentGroup } from "@/components/ui/attachment-group";
+import { NoticeDialog } from "@/components/ui/confirm-dialog";
 import { ProfileRow } from "@/components/ui/profile-row";
 import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
 import { studentProfileRowsOf } from "@/features/profile/student-profile-rows";
 import { track } from "@/lib/analytics";
+import { formatDateTime } from "@/lib/date";
+import { isReapplyBlocked } from "@/lib/reapply";
 import { useSession } from "@/lib/session";
 import { useIsMounted } from "@/lib/use-is-mounted";
 import { useAutosize } from "@/lib/use-autosize";
@@ -70,13 +74,24 @@ function RouteComponent() {
   const mentor = list.items.find((item) => item.graduated_id === mentorId);
   const hasMentor = mentor !== undefined;
 
-  // 신청 화면이 실제로 열린 경우만 센다. 선배끼리 보는 안내나 "찾을 수 없어요"
-  // 상태는 신청을 시작한 게 아니다
+  /**
+   * 7일 재신청 제한(이슈 #113). **들어온 순간에 한 번만** 판정한다 — 신청에
+   * 성공하면 목록을 다시 받아 이 선배가 곧바로 제한 상태가 되는데, 그때마다
+   * 판정하면 완료 화면으로 넘어가기 전에 안내가 번쩍일 수 있다. 폼을 연 뒤에
+   * 걸린 제한은 409 문구가 알린다
+   */
+  const [blockedUntil] = useState(() => {
+    const retryAt = mentor?.retry_available_at;
+    return isReapplyBlocked(retryAt) ? retryAt : null;
+  });
+
+  // 신청 화면이 실제로 열린 경우만 센다. 선배끼리 보는 안내나 "찾을 수 없어요",
+  // 재신청 제한 안내는 신청을 시작한 게 아니다
   useEffect(() => {
-    if (role === "student" && hasMentor) {
+    if (role === "student" && hasMentor && !blockedUntil) {
       track("Coffee Chat Apply Started", { mentor_id: mentorId });
     }
-  }, [role, hasMentor, mentorId]);
+  }, [role, hasMentor, blockedUntil, mentorId]);
 
   const close = () => void navigate({ to: "/mentors" });
 
@@ -110,6 +125,21 @@ function RouteComponent() {
           선배를 찾을 수 없어요. 목록에서 다시 골라주세요.
         </p>
       </ResponsiveDialog>
+    );
+  }
+
+  if (blockedUntil) {
+    return (
+      <NoticeDialog
+        {...dialogProps}
+        title="아직 신청할 수 없어요"
+        description={
+          <>
+            <span className="block text-balance break-keep">같은 선배에게는 7일 이내에 다시 신청할 수 없어요.</span>
+            <span className="block text-balance break-keep">{reapplyFrom(blockedUntil)}</span>
+          </>
+        }
+      />
     );
   }
 
@@ -359,9 +389,16 @@ function writeDraft(mentorId: string, value: string) {
   }
 }
 
+function reapplyFrom(retryAt: string): string {
+  return `${formatDateTime(retryAt)}부터 신청할 수 있어요.`;
+}
+
 function describeRequestError(error: unknown): string {
   if (!isApiError(error)) return "신청을 보내지 못했어요. 다시 시도해 주세요.";
 
+  // 다른 탭 · 기기에서 먼저 신청해 목록이 낡은 경우. 본문의 시각으로 가른다
+  const retryAt = reapplyAvailableAtOf(error);
+  if (retryAt) return `같은 선배에게는 7일 이내에 다시 신청할 수 없어요. ${reapplyFrom(retryAt)}`;
   // 목록을 받은 뒤 선배가 연락 설정을 바꾼 경우. `can_request` 로는 못 막는다
   if (error.status === 409) return "지금은 이 선배가 신청을 받지 않아요.";
   if (error.status === 404) return "선배를 찾을 수 없어요. 목록을 새로고침해 주세요.";
