@@ -19,14 +19,12 @@ import { contactChannelsOf, type ContactChannels } from "@/lib/profile-form";
 /* ───────────────── 기본 정보 ───────────────── */
 
 /**
- * `nameRequired` — 내 정보에 이름이 없을 때(첫 저장)만 이름을 받는다. 있으면
- * 고칠 수 없는 칸이라 검사하지 않는다(명세: 있으면 무시).
+ * 이름은 선택 입력이다(명세 2026-12-27 `api:sync`). `nameLocked` — 내 정보에
+ * 이름이 있으면 고칠 수 없는 칸이라 검사하지 않는다(명세: 있으면 무시).
  */
-export function studentBasicsSchema(nameRequired: boolean) {
+export function studentBasicsSchema(nameLocked: boolean) {
   return z.object({
-    name: nameRequired
-      ? z.string().trim().min(1, "이름을 입력해 주세요.").max(64)
-      : z.string(),
+    name: nameLocked ? z.string() : z.string().trim().max(64),
     departmentId: z
       .number()
       .nullable()
@@ -187,9 +185,9 @@ export type StudentExtraValues = z.input<typeof studentExtraSchema>;
 
 /**
  * 정보 수정은 기본 정보와 추가 정보를 **한 화면**에서 고친다. 이름은 가입
- * 뒤로 바뀌지 않으므로 검사하지 않는다(`nameRequired = false`).
+ * 뒤로 바뀌지 않으므로 검사하지 않는다(`nameLocked = true`).
  */
-export const studentEditSchema = studentBasicsSchema(false).extend(extraShape);
+export const studentEditSchema = studentBasicsSchema(true).extend(extraShape);
 
 export type StudentEditValues = z.input<typeof studentEditSchema>;
 

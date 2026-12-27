@@ -45,7 +45,8 @@ type Values = StudentEditValues;
  * 피그마 `Identity fields` — 모바일은 세로, 데스크톱은 좌우 반반(348 + 24 + 348).
  *
  * 이름은 학생 가이드 §2.2 규칙대로 — 내 정보에 이름이 있으면 고칠 수 없는
- * 칸이고, 없을 때만 입력·필수다.
+ * 칸이고, 없을 때만 입력한다. 선택 입력이라 이름 없이 가입한 학생도 있으므로,
+ * 잠긴 칸이 비었으면 입력을 권하는 대신 `등록하지 않음` 을 보인다.
  */
 export function StudentIdentityFields({
   nameLocked,
@@ -67,10 +68,10 @@ export function StudentIdentityFields({
         render={({ field, fieldState }) => (
           <Field
             {...field}
-            label="이름"
+            label={nameLocked ? "이름" : "이름 (선택)"}
             autoComplete="name"
             maxLength={64}
-            placeholder="이름을 입력하세요"
+            placeholder={nameLocked ? "등록하지 않음" : "실명 입력 권장"}
             readOnly={nameLocked}
             hint={nameLocked ? nameHint : undefined}
             error={fieldState.isTouched ? fieldState.error?.message : undefined}

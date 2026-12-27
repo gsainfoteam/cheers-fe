@@ -304,6 +304,7 @@ function MentorEditForm({
           <Field
             label="이름"
             value={me.name ?? ""}
+            placeholder="등록하지 않음"
             readOnly
             hint="가입 후에는 변경할 수 없어요."
             className="lg:w-87"

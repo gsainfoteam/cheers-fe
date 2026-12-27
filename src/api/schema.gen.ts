@@ -1484,7 +1484,7 @@ export interface components {
             phone?: string | null;
         };
         SaveStudentInfoRequestDto: {
-            /** @description 내 정보의 name이 null일 때(첫 저장)만 필수. 이미 있으면 무시 */
+            /** @description 선택 입력. 내 정보의 name이 null일 때만 저장하고, 이미 있으면 무시 */
             name?: string;
             department_id: number;
             interests: string[];
@@ -1509,7 +1509,7 @@ export interface components {
             key: string;
         };
         GraduatedInfoRequestDto: {
-            /** @description 내 정보의 name이 null일 때(첫 저장)만 필수. 이미 있으면 무시 */
+            /** @description 선택 입력. 내 정보의 name이 null일 때만 저장하고, 이미 있으면 무시 */
             name?: string;
             /** @description 첫 저장에만 필수. 가입 후 변경 불가라 이후 보내면 무시 */
             nickname?: string;

@@ -58,7 +58,7 @@ function RouteComponent() {
   const nameLocked = Boolean(me.name);
 
   const form = useForm({
-    resolver: zodResolver(studentBasicsSchema(!nameLocked)),
+    resolver: zodResolver(studentBasicsSchema(nameLocked)),
     // 버튼을 처음부터 막으려면 값이 바뀔 때마다 검사해야 한다
     mode: "all",
     defaultValues: {
