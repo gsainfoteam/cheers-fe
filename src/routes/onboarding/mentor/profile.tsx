@@ -64,7 +64,7 @@ function RouteComponent() {
   const form = useForm({
     resolver: zodResolver(
       mentorBasicsSchema({
-        nameRequired: !nameLocked,
+        nameLocked,
         nicknameLocked,
         takenNickname: draft.takenNickname,
       })

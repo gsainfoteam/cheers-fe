@@ -14,7 +14,7 @@ import { contactChannelsOf, type ContactChannels } from "@/lib/profile-form";
  */
 
 export type MentorSignupDraft = {
-  /** 내 정보에 이름이 없을 때(첫 저장)만 쓴다 */
+  /** 내 정보에 이름이 없을 때(첫 저장)만 쓴다. 선택 입력이라 비어 있을 수 있다 */
   name: string;
   nickname: string;
   company: string;
@@ -65,18 +65,11 @@ export const useMentorSignupDraft = create<Store>((set) => ({
 }));
 
 /**
- * 기본 정보가 채워졌는지. 회사·`job` 과 첫 저장에 필수인 `nickname`,
- * 그리고 내 정보에 이름이 없으면 `name` 까지가 기준이다. 부서는 선택
- * 입력이라 보지 않는다(동기화 가이드 3.4.1).
+ * 기본 정보가 채워졌는지. 회사·`job` 과 첫 저장에 필수인 `nickname` 이
+ * 기준이다. 이름과 부서는 선택 입력이라 보지 않는다(동기화 가이드 3.4.1).
  */
-export function hasBasics(
-  draft: MentorSignupDraft,
-  nameRequired: boolean
-): boolean {
-  return (
-    Boolean(draft.company && draft.job && draft.nickname) &&
-    (!nameRequired || Boolean(draft.name))
-  );
+export function hasBasics(draft: MentorSignupDraft): boolean {
+  return Boolean(draft.company && draft.job && draft.nickname);
 }
 
 /**

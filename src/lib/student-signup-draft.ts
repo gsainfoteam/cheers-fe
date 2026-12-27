@@ -17,7 +17,7 @@ import type { ContactChannels } from "@/lib/profile-form";
  */
 
 export type StudentSignupDraft = {
-  /** 내 정보에 이름이 없을 때(첫 저장)만 쓴다 */
+  /** 내 정보에 이름이 없을 때(첫 저장)만 쓴다. 선택 입력이라 비어 있을 수 있다 */
   name: string;
   departmentId: number | null;
   /** 고정 칩 값과 학생이 직접 넣은 `기타` 값이 섞여 있다(가이드 D2-3) */

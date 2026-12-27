@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import {
   attachmentRequestsOf,
   attachmentValuesOf,
+  studentBasicsSchema,
   studentContactDefaults,
   studentContactSchema,
   ATTACHMENT_MAX,
@@ -68,5 +69,18 @@ describe("첨부 — 폼 값 ↔ 명세 (가이드 2.6.2)", () => {
       { kind: "portfolio", source: "file", key: "k2", file_name: "포트폴리오.pdf" },
       { kind: "portfolio", source: "link", url: "https://me.dev" },
     ]);
+  });
+});
+
+describe("studentBasicsSchema — 이름은 선택 입력", () => {
+  const base = { name: "", departmentId: 1, interests: ["개발"] };
+  test("비워도 통과", () => {
+    expect(studentBasicsSchema(false).safeParse(base).success).toBe(true);
+  });
+  test("공백만 치면 빈 값으로 본다", () => {
+    expect(studentBasicsSchema(false).parse({ ...base, name: "   " }).name).toBe("");
+  });
+  test("64자를 넘으면 실패", () => {
+    expect(studentBasicsSchema(false).safeParse({ ...base, name: "가".repeat(65) }).success).toBe(false);
   });
 });

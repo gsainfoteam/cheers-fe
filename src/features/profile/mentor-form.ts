@@ -41,25 +41,24 @@ const workShape = {
 /* ───────────────── 가입 기본 정보 ───────────────── */
 
 /**
- * - `nameRequired` — 내 정보에 이름이 없을 때만 받는다(학생과 같은 규칙).
+ * - `nameLocked` — 내 정보에 이름이 있으면 검사하지 않는다. 없을 때도 선택
+ *   입력이다(학생과 같은 규칙).
  * - `nicknameLocked` — 명함 재인증으로 돌아온 선배는 이미 닉네임이 있다.
  *   첫 저장 뒤로는 서버가 무시하므로 검사하지 않는다.
  * - `takenNickname` — 저장 응답이 "이미 쓰는 닉네임" 이라고 돌려준 값.
  *   확인 API 가 없어 이 경로뿐이다(선배 가이드 §7 #3).
  */
 export function mentorBasicsSchema({
-  nameRequired,
+  nameLocked,
   nicknameLocked,
   takenNickname,
 }: {
-  nameRequired: boolean;
+  nameLocked: boolean;
   nicknameLocked: boolean;
   takenNickname: string;
 }) {
   return z.object({
-    name: nameRequired
-      ? z.string().trim().min(1, "이름을 입력해 주세요.").max(64)
-      : z.string(),
+    name: nameLocked ? z.string() : z.string().trim().max(64),
     nickname: nicknameLocked
       ? z.string()
       : z.string().superRefine((value, ctx) => {

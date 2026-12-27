@@ -25,7 +25,7 @@ import {
   studentExtraSchema,
   type StudentExtraValues,
 } from "@/features/profile/student-form";
-import { contactRequestFrom } from "@/lib/profile-form";
+import { contactRequestFrom, nameRequestOf } from "@/lib/profile-form";
 import { hasBasics, useStudentSignupDraft } from "@/lib/student-signup-draft";
 import { cn } from "@/lib/utils";
 
@@ -97,8 +97,7 @@ function RouteComponent() {
 
     submit.mutate(
       {
-        // 명세상 `name` 은 내 정보의 이름이 null 일 때만 받는다
-        ...(me.name ? {} : { name: draft.name }),
+        ...nameRequestOf(me.name, draft.name),
         department_id: draft.departmentId,
         // 고정 칩과 직접 넣은 `기타` 값이 한 배열이다(가이드 D2-3)
         interests: draft.interests,

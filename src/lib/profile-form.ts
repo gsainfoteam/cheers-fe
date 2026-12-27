@@ -94,6 +94,18 @@ export function isValidLink(link: string): boolean {
 type GraduatedInfoRequest = Body<"/api/v1/user/graduated/info", "post">;
 
 /**
+ * 저장할 이름(학생 · 선배 공통). 명세상 내 정보의 이름이 null 일 때만 저장되고,
+ * 선택 입력이라 **비었으면 키를 보내지 않는다**.
+ */
+export function nameRequestOf(
+  savedName: string | null,
+  name: string
+): Pick<GraduatedInfoRequest, "name"> {
+  const trimmed = name.trim();
+  return !savedName && trimmed ? { name: trimmed } : {};
+}
+
+/**
  * 저장할 회사. 명세는 `company_id` 와 `company_name` 중 **하나만** 받는다.
  *
  * - 검색 결과에서 골랐으면 `company_id` — 표기가 갈리지 않는다

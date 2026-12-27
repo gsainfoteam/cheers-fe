@@ -51,10 +51,10 @@ export function MentorIdentityFields({
         render={({ field, fieldState }) => (
           <Field
             {...field}
-            label="이름 (비공개)"
+            label={nameLocked ? "이름 (비공개)" : "이름 (비공개, 선택)"}
             autoComplete="name"
             maxLength={64}
-            placeholder="이름을 입력하세요"
+            placeholder="실명 입력 권장"
             readOnly={nameLocked}
             hint="가입 후 변경할 수 없어요."
             error={fieldState.isTouched ? fieldState.error?.message : undefined}

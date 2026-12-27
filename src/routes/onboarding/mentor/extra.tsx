@@ -25,6 +25,7 @@ import {
   contactChannelsOf,
   contactRequestFrom,
   departmentRequestOf,
+  nameRequestOf,
   normalizeLink,
 } from "@/lib/profile-form";
 import { cn } from "@/lib/utils";
@@ -47,9 +48,8 @@ export const Route = createFileRoute("/onboarding/mentor/extra")({
    * 새로고침하면 앞 화면의 값이 사라진다. 그대로 저장하면 회사·직무 없이
    * 요청이 나가 400 이 돌아오므로 먼저 기본 정보로 돌려보낸다.
    */
-  beforeLoad: async ({ context }) => {
-    const me = await context.queryClient.ensureQueryData(userInfoQuery());
-    if (!hasBasics(useMentorSignupDraft.getState().draft, !me.name)) {
+  beforeLoad: () => {
+    if (!hasBasics(useMentorSignupDraft.getState().draft)) {
       throw redirect({ to: "/onboarding/mentor/profile" });
     }
   },
@@ -94,8 +94,7 @@ function RouteComponent() {
   const finish = form.handleSubmit((values) =>
     submit.mutate(
       {
-        // 명세상 `name` 은 내 정보의 이름이 null 일 때만 받는다
-        ...(me.name ? {} : { name: draft.name }),
+        ...nameRequestOf(me.name, draft.name),
         nickname: draft.nickname,
         ...companyRequestOf(draft.company, draft.company_id),
         ...departmentRequestOf(draft.department),
