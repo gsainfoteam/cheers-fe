@@ -1,6 +1,9 @@
 import { pageUrl } from "@/lib/legal";
 import { PageContainer } from "./page-container";
 
+/** 문의 접수 페이지. `service` 값으로 어느 서비스의 문의인지 구분한다. */
+const INQUIRY_URL = "https://cs.gistory.me/?service=cheers";
+
 /**
  * 사이트 푸터. 피그마 `Cheers / Footer`(353:9657)의 Viewport 2변형.
  *
@@ -19,7 +22,8 @@ export function SiteFooter() {
         {/*
          * 피그마 `Legal links`. 약관 · 개인정보 본문은 외부 약관 사이트에 있어
          * 새 탭으로 연다(주소는 `lib/legal.ts`). 모양과 라벨은 시안의 글자
-         * 그대로다(Label/Small, 보조색).
+         * 그대로다(Label/Small, 보조색). 문의하기도 같은 모양으로
+         * 맞췄고, 외부 사이트라 새 탭으로 연다.
          */}
         <div className="text-label-sm text-ink-soft flex items-center gap-6 whitespace-nowrap">
           <a href={pageUrl("tos")} target="_blank" rel="noopener noreferrer">
@@ -27,6 +31,9 @@ export function SiteFooter() {
           </a>
           <a href={pageUrl("privacy")} target="_blank" rel="noopener noreferrer">
             개인정보 수집·이용
+          </a>
+          <a href={INQUIRY_URL} target="_blank" rel="noopener noreferrer">
+            문의하기
           </a>
         </div>
       </PageContainer>
