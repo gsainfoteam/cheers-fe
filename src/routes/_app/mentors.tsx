@@ -1,14 +1,16 @@
 import { useEffect, useState } from "react";
-import { Link, Outlet, createFileRoute } from "@tanstack/react-router";
+import { Outlet, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { cheersListQuery, type CheersCard } from "@/api";
 import arrowRight from "@/assets/icons/arrow-right.svg";
+import { CoffeeChatEtiquetteDialog } from "@/components/coffee-chat-etiquette-dialog";
 import { EmployeeBadge } from "@/components/employee-badge";
 import { badgeDataOf } from "@/components/employee-badge-data";
 import { PageContainer } from "@/components/layout/page-container";
 import { NoticeDialog } from "@/components/ui/confirm-dialog";
 import { track } from "@/lib/analytics";
 import { MENTOR_LIST_PARAMS } from "@/lib/mentor-list";
+import { isReapplyBlocked } from "@/lib/reapply";
 import { toApiType } from "@/lib/role";
 import { useSession } from "@/lib/session";
 import { cn } from "@/lib/utils";
@@ -30,6 +32,9 @@ import { cn } from "@/lib/utils";
  *
  * 학생/선배 모두 같은 목록을 본다. 신청 가능 여부는 카드의 `can_request` 와
  * 신청 화면이 가른다. 7일 재신청 제한(이슈 #113) 안내도 신청 화면이 띄운다.
+ *
+ * 학생이 신청을 누르면 신청 화면 전에 **매너 안내**를 매번 띄운다(이슈 #119).
+ * 재신청 제한에 걸린 선배는 안내 없이 곧장 신청 화면의 제한 안내로 간다.
  */
 export const Route = createFileRoute("/_app/mentors")({
   loader: ({ context }) =>
@@ -54,6 +59,21 @@ function MentorList() {
   const canApply = role === "student";
   /** 선배가 사원증을 눌렀을 때 띄우는 안내(피그마 `현업자 간 커피챗 안내 모달` 1511:12243) */
   const [mentorNoticeOpen, setMentorNoticeOpen] = useState(false);
+  /** 매너 안내를 띄운 선배. 안내에서 `커피챗 신청하러 가기` 를 눌러야 신청 화면이 열린다 */
+  const [etiquetteFor, setEtiquetteFor] = useState<string | null>(null);
+  const navigate = useNavigate();
+
+  /** 누른 순간의 시각으로 가른다 — 목록을 띄워 둔 사이에 제한이 풀렸을 수 있다 */
+  const startApply = (card: CheersCard) => {
+    if (isReapplyBlocked(card.retry_available_at)) {
+      void navigate({
+        to: "/mentors/$mentorId/apply",
+        params: { mentorId: card.graduated_id },
+      });
+      return;
+    }
+    setEtiquetteFor(card.graduated_id);
+  };
 
   // 건수가 바뀌어 다시 받았을 때만 다시 센다. 새로고침 없이 오가는 이동은
   // 목록이 언마운트되지 않으므로(신청 오버레이가 위에 뜬다) 중복되지 않는다
@@ -115,7 +135,9 @@ function MentorList() {
                 <MentorCard
                   card={card}
                   canApply={canApply}
-                  onBadgeClick={canApply ? undefined : () => setMentorNoticeOpen(true)}
+                  onSelect={() =>
+                    canApply ? startApply(card) : setMentorNoticeOpen(true)
+                  }
                 />
               </li>
             ))}
@@ -134,6 +156,11 @@ function MentorList() {
         title="현업자는 커피챗을 신청할 수 없어요"
         description="현업자 간 커피챗 신청 기능은 현재 준비 중이에요"
       />
+
+      <CoffeeChatEtiquetteDialog
+        mentorId={etiquetteFor}
+        onClose={() => setEtiquetteFor(null)}
+      />
     </>
   );
 }
@@ -148,46 +175,32 @@ function MentorList() {
 function MentorCard({
   card,
   canApply,
-  onBadgeClick,
+  onSelect,
 }: {
   card: CheersCard;
   canApply: boolean;
-  /** 선배 시점에서만 준다. 사원증 자체를 눌러 안내 모달을 띄운다 */
-  onBadgeClick?: () => void;
+  /** 사원증이나 신청 줄을 눌렀을 때. 무엇을 띄울지는 목록이 정한다 */
+  onSelect: () => void;
 }) {
   const badge = <EmployeeBadge data={badgeDataOf(card)} />;
-  /**
-   * 최근 7일 안에 신청한 선배. 사원증을 눌러도 신청 화면으로 가고, 그 화면이
-   * 폼 대신 언제부터 다시 신청할 수 있는지 알린다. 그사이 시각이 지났으면
-   * 그대로 신청 폼이 열린다 — 판정은 신청 화면 한 곳에서만 한다
-   */
-  const recentlyApplied =
-    canApply && card.can_request && card.retry_available_at !== null;
+  // 신청을 받지 않는 선배의 사원증만 학생에게 눌리지 않는다
+  const selectable = !canApply || card.can_request;
 
   return (
     <div className="flex flex-col gap-3">
-      {onBadgeClick ? (
+      {selectable ? (
         /*
          * 사원증 본체는 Hover 에서도 모양이 그대로다(시안). 키보드로 왔을 때만
          * 알 수 있게 focus 링을 카드 모서리에 맞춰 둘러 준다
          */
         <button
           type="button"
-          onClick={onBadgeClick}
+          onClick={onSelect}
           aria-label={`${card.nickname} 선배 사원증`}
           className={cn(BADGE_ACTION, "cursor-pointer text-left")}
         >
           {badge}
         </button>
-      ) : recentlyApplied ? (
-        <Link
-          to="/mentors/$mentorId/apply"
-          params={{ mentorId: card.graduated_id }}
-          aria-label={`${card.nickname} 선배 사원증`}
-          className={BADGE_ACTION}
-        >
-          {badge}
-        </Link>
       ) : (
         badge
       )}
@@ -197,14 +210,14 @@ function MentorCard({
        * **바깥**에 있다(컴포넌트 설명: "Request CTA is separate web UI").
        */}
       {!canApply ? null : card.can_request ? (
-        <Link
-          to="/mentors/$mentorId/apply"
-          params={{ mentorId: card.graduated_id }}
-          className={cn(REQUEST_ACTION, REQUEST_ACTION_INTERACTIVE, "text-ink")}
+        <button
+          type="button"
+          onClick={onSelect}
+          className={cn(REQUEST_ACTION, REQUEST_ACTION_INTERACTIVE, "text-ink cursor-pointer")}
         >
           커피챗 신청
           <img src={arrowRight} alt="" className="shrink-0" />
-        </Link>
+        </button>
       ) : (
         /*
          * 연락 설정을 "희망하지 않음" 으로 둔 선배. 시안에 이 상태가
