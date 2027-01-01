@@ -25,6 +25,8 @@ export const keys = {
   cheersList: (params: { sort?: string; page?: number; size?: number }) =>
     ["cheers", "list", params] as const,
 
+  reportReasons: () => ["cheers", "report-reasons"] as const,
+
   sent: ["cheers", "sent"] as const,
   sentList: (params: PageParams) => ["cheers", "sent", "list", params] as const,
   sentDetail: (id: string) => ["cheers", "sent", "detail", id] as const,

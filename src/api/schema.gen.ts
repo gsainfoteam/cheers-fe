@@ -412,6 +412,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/cheers/report-reasons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 신고 사유 목록 */
+        get: operations["CheersReportController_getReportReasons"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cheers/sent/{id}/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 보낸 요청의 현업자 신고 (재학생) */
+        post: operations["CheersReportController_reportGraduated"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cheers/received/{id}/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 받은 요청의 재학생 신고 (현업자) */
+        post: operations["CheersReportController_reportStudent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/company": {
         parameters: {
             query?: never;
@@ -652,6 +703,41 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/manager/v1/coffee-chat/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 커피챗 상대 신고 목록 (최근 접수 순, CRB-120) */
+        get: operations["ManagerCoffeeChatController_listReports"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/manager/v1/coffee-chat/report/{pk}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 커피챗 상대 신고 상세 (CRB-120) */
+        get: operations["ManagerCoffeeChatController_getReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** 신고의 처리 상태 · 처리 메모 변경. 이용 제한은 하지 않음 (CRB-120) */
+        patch: operations["ManagerCoffeeChatController_updateReport"];
         trace?: never;
     };
     "/api/manager/v1/coffee-chat/notification-log": {
@@ -1604,6 +1690,8 @@ export interface components {
         };
         SentRequestDetailDto: {
             graduated: components["schemas"]["RequestGraduatedDetailDto"];
+            /** @description 내가 이 요청을 이미 신고했으면 true */
+            reported: boolean;
             /** @description 공유 전이면 null */
             shared_contact: components["schemas"]["SharedContactDto"] | null;
             id: string;
@@ -1656,12 +1744,41 @@ export interface components {
             status: "contact_shared" | "requested" | "viewed";
             created_at: string;
             contact_shared_at: string | null;
+            /** @description 내가 이 요청을 이미 신고했으면 true */
+            reported: boolean;
             student: components["schemas"]["RequestStudentDto"];
         };
         ShareContactResponseDto: {
             contact_shared_at: string;
             shared_email: string | null;
             shared_phone: string | null;
+        };
+        ReportReasonDto: {
+            code: string;
+            /** @description 화면에 보여줄 문구 */
+            label: string;
+        };
+        ReportReasonListDto: {
+            reasons: components["schemas"]["ReportReasonDto"][];
+        };
+        CreateReportDto: {
+            /** @description GET /api/v1/cheers/report-reasons 의 code */
+            reason: string;
+            /** @description 상세 내용. 앞뒤 공백을 지운 뒤 검사하며, 빈 값은 없는 것으로 저장 */
+            detail?: string;
+        };
+        CreateReportResponseDto: {
+            id: string;
+            created_at: string;
+        };
+        ReportRateLimitErrorDto: {
+            statusCode: number;
+            message: string;
+            /**
+             * Format: date-time
+             * @description 다시 신고할 수 있는 시각
+             */
+            retry_available_at: string;
         };
         CompanySearchItemDto: {
             company_id: number;
@@ -1731,9 +1848,9 @@ export interface components {
         };
         AdminAuditLogDto: {
             /** @enum {string} */
-            action: "admin_auth.login" | "admin_account.create" | "admin_account.role_update" | "admin_account.delete" | "interest.create" | "interest.rename" | "interest.delete" | "interest.reorder" | "school_department.create" | "school_department.update" | "school_email_domain.replace" | "company.create" | "company.update" | "company.delete" | "company.merge" | "company.logo_update" | "company.import" | "company_name.add" | "company_name.remove" | "consent.create" | "business_card.verification_cancel" | "notification_log.delivery_lookup" | "alimtalk_template.update" | "dev_user.hard_delete";
+            action: "admin_auth.login" | "admin_account.create" | "admin_account.role_update" | "admin_account.delete" | "interest.create" | "interest.rename" | "interest.delete" | "interest.reorder" | "school_department.create" | "school_department.update" | "school_email_domain.replace" | "company.create" | "company.update" | "company.delete" | "company.merge" | "company.logo_update" | "company.import" | "company_name.add" | "company_name.remove" | "consent.create" | "business_card.verification_cancel" | "notification_log.delivery_lookup" | "alimtalk_template.update" | "dev_user.hard_delete" | "coffee_chat_report.update";
             /** @enum {string} */
-            target_type: "admin_account" | "interest" | "school_department" | "school_email_domain" | "company" | "company_name" | "consent" | "business_card" | "notification_log" | "alimtalk_template" | "user";
+            target_type: "admin_account" | "interest" | "school_department" | "school_email_domain" | "company" | "company_name" | "consent" | "business_card" | "notification_log" | "alimtalk_template" | "user" | "coffee_chat_report";
             /** @description 변경 전 값. 생성이면 null */
             before: {
                 [key: string]: unknown;
@@ -1864,6 +1981,63 @@ export interface components {
             student_viewed_at: string | null;
             /** @description 이 요청의 알림 발송 결과 (최근 순) */
             notifications: components["schemas"]["NotificationLogDto"][];
+        };
+        CoffeeChatReportPartyDto: {
+            /** @enum {string} */
+            type: "student" | "graduated";
+            user_pk: string;
+            /** @description 탈퇴 처리 후에는 null */
+            name: string | null;
+            /** @description 재학생은 null */
+            nickname: string | null;
+            /** @description 재학생은 요청 당시 학과, 현업자는 현재 회사 */
+            affiliation: string;
+            /** @description 탈퇴했거나 탈퇴 유예기간 중이면 false */
+            active: boolean;
+        };
+        CoffeeChatReportDto: {
+            /** @enum {string} */
+            status: "pending" | "resolved" | "dismissed";
+            pk: string;
+            reason: components["schemas"]["ReportReasonDto"];
+            reporter: components["schemas"]["CoffeeChatReportPartyDto"];
+            reported: components["schemas"]["CoffeeChatReportPartyDto"];
+            /** Format: date-time */
+            created_at: string;
+        };
+        CoffeeChatReportRequestDto: {
+            pk: string;
+            message: string | null;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            contact_shared_at: string | null;
+        };
+        CoffeeChatReportDetailDto: {
+            /** @enum {string} */
+            status: "pending" | "resolved" | "dismissed";
+            pk: string;
+            reason: components["schemas"]["ReportReasonDto"];
+            reporter: components["schemas"]["CoffeeChatReportPartyDto"];
+            reported: components["schemas"]["CoffeeChatReportPartyDto"];
+            /** Format: date-time */
+            created_at: string;
+            /** @description 신고자가 적은 상세 내용 */
+            detail: string | null;
+            /** @description 어드민 처리 메모 */
+            memo: string | null;
+            /**
+             * Format: date-time
+             * @description 상태 · 메모를 마지막으로 바꾼 시각 (바꾼 적 없으면 접수 시각)
+             */
+            updated_at: string;
+            request: components["schemas"]["CoffeeChatReportRequestDto"];
+        };
+        UpdateCoffeeChatReportRequestDto: {
+            /** @enum {string} */
+            status?: "pending" | "resolved" | "dismissed";
+            /** @description 빈 문자열이나 null이면 메모를 지움 */
+            memo?: string | null;
         };
         NotificationLogItemDto: {
             /** @enum {string} */
@@ -3631,6 +3805,183 @@ export interface operations {
             };
         };
     };
+    CheersReportController_getReportReasons: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportReasonListDto"];
+                };
+            };
+            /** @description access token이 없거나 유효하지 않음 */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description 가입을 마치지 않음 */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    CheersReportController_reportGraduated: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateReportDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreateReportResponseDto"];
+                };
+            };
+            /** @description 요청 형식 오류, 목록에 없는 사유 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description access token이 없거나 유효하지 않음 */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description 가입을 마치지 않음, 재학생이 아님 */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description 요청이 없거나 내가 보낸 요청이 아님 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description 같은 요청을 1분 안에 다시 신고함 */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportRateLimitErrorDto"];
+                };
+            };
+        };
+    };
+    CheersReportController_reportStudent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateReportDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreateReportResponseDto"];
+                };
+            };
+            /** @description 요청 형식 오류, 목록에 없는 사유 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description access token이 없거나 유효하지 않음 */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description 가입을 마치지 않음, 현업자가 아님, 명함 인증이 취소됨 */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description 요청이 없거나 내가 받은 요청이 아님 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description 같은 요청을 1분 안에 다시 신고함 */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportRateLimitErrorDto"];
+                };
+            };
+        };
+    };
     CompanyController_search: {
         parameters: {
             query: {
@@ -4077,8 +4428,8 @@ export interface operations {
                 size?: number;
                 /** @description 어드민 이메일 (부분 일치, 대소문자 무시) */
                 admin_email?: string;
-                action?: "admin_auth.login" | "admin_account.create" | "admin_account.role_update" | "admin_account.delete" | "interest.create" | "interest.rename" | "interest.delete" | "interest.reorder" | "school_department.create" | "school_department.update" | "school_email_domain.replace" | "company.create" | "company.update" | "company.delete" | "company.merge" | "company.logo_update" | "company.import" | "company_name.add" | "company_name.remove" | "consent.create" | "business_card.verification_cancel" | "notification_log.delivery_lookup" | "alimtalk_template.update" | "dev_user.hard_delete";
-                target_type?: "admin_account" | "interest" | "school_department" | "school_email_domain" | "company" | "company_name" | "consent" | "business_card" | "notification_log" | "alimtalk_template" | "user";
+                action?: "admin_auth.login" | "admin_account.create" | "admin_account.role_update" | "admin_account.delete" | "interest.create" | "interest.rename" | "interest.delete" | "interest.reorder" | "school_department.create" | "school_department.update" | "school_email_domain.replace" | "company.create" | "company.update" | "company.delete" | "company.merge" | "company.logo_update" | "company.import" | "company_name.add" | "company_name.remove" | "consent.create" | "business_card.verification_cancel" | "notification_log.delivery_lookup" | "alimtalk_template.update" | "dev_user.hard_delete" | "coffee_chat_report.update";
+                target_type?: "admin_account" | "interest" | "school_department" | "school_email_domain" | "company" | "company_name" | "consent" | "business_card" | "notification_log" | "alimtalk_template" | "user" | "coffee_chat_report";
                 /** @description 대상 엔티티 pk (정확히 일치) */
                 target_id?: string;
                 /** @description 이 시각부터 (포함). UTC 오프셋이 있는 ISO 8601 */
@@ -4461,6 +4812,156 @@ export interface operations {
                 };
             };
             /** @description 없는 요청 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ManagerCoffeeChatController_listReports: {
+        parameters: {
+            query?: {
+                /** @description 1부터 시작 */
+                page?: number;
+                size?: number;
+                status?: "pending" | "resolved" | "dismissed";
+                /** @description 이 회원(users.pk)이 받은 신고만 */
+                reported_user_pk?: string;
+                /** @description 이 시각부터 (포함). UTC 오프셋이 있는 ISO 8601 */
+                created_from?: string;
+                /** @description 이 시각 전까지 (미포함). UTC 오프셋이 있는 ISO 8601 */
+                created_to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageResponseDto"] & {
+                        items?: components["schemas"]["CoffeeChatReportDto"][];
+                    };
+                };
+            };
+            /** @description query 형식 오류, created_from이 created_to보다 늦음 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description access token이 없거나 유효하지 않음 */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ManagerCoffeeChatController_getReport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pk: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CoffeeChatReportDetailDto"];
+                };
+            };
+            /** @description pk 형식 오류 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description access token이 없거나 유효하지 않음 */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description 없는 신고 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ManagerCoffeeChatController_updateReport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pk: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateCoffeeChatReportRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CoffeeChatReportDetailDto"];
+                };
+            };
+            /** @description pk · 본문 형식 오류, 보낸 필드가 없음 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description access token이 없거나 유효하지 않음 */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description 없는 신고 */
             404: {
                 headers: {
                     [name: string]: unknown;

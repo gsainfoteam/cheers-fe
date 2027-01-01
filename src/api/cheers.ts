@@ -10,6 +10,8 @@ import {
   CheersRequestResultSchema,
   ReceivedListSchema,
   ReceivedRequestDetailSchema,
+  ReportReasonListSchema,
+  ReportResultSchema,
   SentListSchema,
   SentRequestDetailSchema,
   ShareContactResultSchema,
@@ -171,5 +173,47 @@ export function useShareContact() {
         queryClient.invalidateQueries({ queryKey: keys.receivedDetail(id) }),
         queryClient.invalidateQueries({ queryKey: keys.received }),
       ]),
+  });
+}
+
+/** 신고 사유 목록. 거의 바뀌지 않는다 */
+export function reportReasonsQuery() {
+  return queryOptions({
+    queryKey: keys.reportReasons(),
+    queryFn: async ({ signal }) =>
+      unwrap(
+        await api.GET("/api/v1/cheers/report-reasons", { signal }),
+        ReportReasonListSchema
+      ),
+    staleTime: 60 * 60_000,
+  });
+}
+
+/**
+ * 커피챗 상대 신고. 학생은 보낸 신청(`sent`)의 선배를, 선배는 받은
+ * 신청(`received`)의 학생을 신고한다.
+ *
+ * 같은 신청을 여러 번 신고할 수 있다. 다만 1분 안에 다시 보내면 429 이고
+ * 본문에 `retry_available_at` 이 온다.
+ */
+export function useReportCoffeeChat(box: "sent" | "received", id: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (body: Body<"/api/v1/cheers/sent/{id}/report", "post">) => {
+      const init = { params: { path: { id } }, body };
+      return unwrap(
+        box === "sent"
+          ? await api.POST("/api/v1/cheers/sent/{id}/report", init)
+          : await api.POST("/api/v1/cheers/received/{id}/report", init),
+        ReportResultSchema
+      );
+    },
+    // 상세의 `reported` 가 낡는다. 완료 화면을 붙잡지 않도록 기다리지 않는다
+    onSuccess: () => {
+      void queryClient.invalidateQueries({
+        queryKey: box === "sent" ? keys.sentDetail(id) : keys.receivedDetail(id),
+      });
+    },
   });
 }

@@ -59,6 +59,9 @@ const MAP = {
   RequestStudentDto: "RequestStudentSchema",
   ReceivedRequestDetailDto: "ReceivedRequestDetailSchema",
   ShareContactResponseDto: "ShareContactResultSchema",
+  ReportReasonDto: "ReportReasonSchema",
+  ReportReasonListDto: "ReportReasonListSchema",
+  CreateReportResponseDto: "ReportResultSchema",
 };
 
 /**
@@ -77,6 +80,7 @@ const ERROR_DTOS = new Set([
   "EmailAlreadyRegisteredErrorDto",
   "SendCodeRateLimitErrorDto",
   "VerifyCodeErrorDto",
+  "ReportRateLimitErrorDto",
 ]);
 
 const problems = [];

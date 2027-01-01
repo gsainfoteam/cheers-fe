@@ -344,6 +344,8 @@ export const RequestGraduatedDetailSchema = RequestGraduatedSchema.extend({
 export const SentRequestDetailSchema = SentRequestSchema.extend({
   graduated: RequestGraduatedDetailSchema,
   shared_contact: SharedContactSchema.nullable(),
+  /** 내가 이 요청을 이미 신고했으면 true. 그래도 1분 뒤에는 다시 신고할 수 있다 (명세 2027-01-01 갱신, 이슈 #120) */
+  reported: z.boolean(),
 });
 
 export const ReceivedRequestSchema = z.object({
@@ -397,6 +399,8 @@ export const ReceivedRequestDetailSchema = z.object({
   status: ReceivedStatusSchema,
   created_at: z.string(),
   contact_shared_at: z.string().nullable(),
+  /** 내가 이 요청을 이미 신고했으면 true. 그래도 1분 뒤에는 다시 신고할 수 있다 (명세 2027-01-01 갱신, 이슈 #120) */
+  reported: z.boolean(),
   student: RequestStudentSchema,
 });
 
@@ -404,6 +408,27 @@ export const ShareContactResultSchema = z.object({
   contact_shared_at: z.string(),
   shared_email: z.string().nullable(),
   shared_phone: z.string().nullable(),
+});
+
+/** 신고 사유 하나 (`GET /cheers/report-reasons`) */
+export const ReportReasonSchema = z.object({
+  /** 신고 요청의 `reason` 에 그대로 보낼 값. 목록에 없는 값은 400 */
+  code: z.string(),
+  /** 화면에 보여줄 문구 */
+  label: z.string(),
+});
+
+export const ReportReasonListSchema = z.object({
+  reasons: z.array(ReportReasonSchema),
+});
+
+/**
+ * 신고 접수 결과 (`POST /cheers/{sent,received}/{id}/report`). 같은 요청을 1분
+ * 안에 다시 신고하면 429 이고 본문에 `retry_available_at` 이 온다.
+ */
+export const ReportResultSchema = z.object({
+  id: z.string(),
+  created_at: z.string(),
 });
 
 /* 타입은 전부 스키마에서 파생된다 — 따로 적지 않는다 */
@@ -446,3 +471,6 @@ export type ReceivedList = z.infer<typeof ReceivedListSchema>;
 export type RequestStudent = z.infer<typeof RequestStudentSchema>;
 export type ReceivedRequestDetail = z.infer<typeof ReceivedRequestDetailSchema>;
 export type ShareContactResult = z.infer<typeof ShareContactResultSchema>;
+export type ReportReason = z.infer<typeof ReportReasonSchema>;
+export type ReportReasonList = z.infer<typeof ReportReasonListSchema>;
+export type ReportResult = z.infer<typeof ReportResultSchema>;

@@ -20,6 +20,7 @@ import { AccessMessage } from "@/components/access-message";
 import { BrandCat } from "@/components/brand-cat";
 import { hashtagText } from "@/components/employee-badge-data";
 import { PageContainer } from "@/components/layout/page-container";
+import { ReportButton } from "@/components/report-dialog";
 import { action } from "@/components/ui/action";
 import { AttachmentGroup } from "@/components/ui/attachment-group";
 import { CopyButton } from "@/components/ui/copy-button";
@@ -107,7 +108,8 @@ function RouteComponent() {
        */
       description="신청 당시의 정보에요. 현재 프로필과 다를 수 있어요."
       // 시안 너비 1000. 높이는 내용만큼 늘고 최대는 화면 높이 − 96(기본 max-h)
-      className="lg:h-auto lg:w-250"
+      // 신고 창이 떠 있는 동안 데스크톱은 상세를 감춘다(피그마 2132:12853)
+      className="lg:h-auto lg:w-250 lg:data-nested-dialog-open:invisible"
       // 2순위 개선안: 하단 버튼 줄 없음. 닫기는 헤더 X · Esc · 바깥 클릭
       actions={false}
     >
@@ -195,7 +197,17 @@ function StudentProfile({
 
   return (
     <div className="bg-surface border-line shadow-work flex flex-col gap-4 rounded-lg border px-4 py-3 lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none">
-      <h2 className="text-card-title text-ink">학생 프로필</h2>
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="text-card-title text-ink">학생 프로필</h2>
+        {/* 누를 자리는 44, 줄 높이는 제목(26) 그대로 */}
+        <ReportButton
+          target="student"
+          applicationId={applicationId}
+          name={`${student.name} 학생`}
+          requestedAt={request.created_at}
+          className="-my-2.25"
+        />
+      </div>
       <dl>
         <ProfileRow label="이름" value={student.name} />
         <ProfileRow label="학과" value={student.department} />
@@ -436,6 +448,16 @@ function SentDetail({ applicationId }: { applicationId: string }) {
               ? `${graduated.nickname}(${shared.name}) 선배`
               : `${graduated.nickname} 선배`
           }
+          report={
+            <ReportButton
+              nested
+              target="mentor"
+              applicationId={applicationId}
+              name={`${graduated.nickname} 선배`}
+              requestedAt={request.created_at}
+              className="-my-2 ml-auto"
+            />
+          }
         />
       )}
 
@@ -477,6 +499,7 @@ function MentorContactCard({
   graduated,
   shared,
   nameWithReal,
+  report,
 }: {
   graduated: {
     company: string;
@@ -487,6 +510,8 @@ function MentorContactCard({
   };
   shared: SharedContact | null;
   nameWithReal: string;
+  /** `선배 신고하기`. 카드 첫 줄 오른쪽 끝에 선다 */
+  report: React.ReactNode;
 }) {
   const [logoFailed, setLogoFailed] = useState(false);
   const logo = !logoFailed ? graduated.company_logo_url : null;
@@ -507,17 +532,24 @@ function MentorContactCard({
               <img src={checkIcon} alt="" className="size-3.5" />
               연락처 공유됨
             </span>
-            <h3 className="text-h3 text-ink">선배가 연락처를 공유했어요</h3>
+            {/* 모바일은 칩 · 신고하기가 한 줄, 제목이 다음 줄이다 */}
+            <h3 className="text-h3 text-ink max-lg:order-last max-lg:w-full">
+              선배가 연락처를 공유했어요
+            </h3>
+            {report}
           </div>
           <p className="text-body-sm text-ink-soft">
             선배에게 먼저 연락해 커피챗 일정을 잡아보세요.
           </p>
         </div>
       ) : (
-        <span className="bg-muted text-label-sm text-ink-soft flex items-center gap-1 self-start rounded-full px-2.5 py-1 font-bold">
-          <ClockIcon className="size-3.5" />
-          연락처 기다리는 중
-        </span>
+        <div className="flex items-center gap-2">
+          <span className="bg-muted text-label-sm text-ink-soft flex items-center gap-1 rounded-full px-2.5 py-1 font-bold">
+            <ClockIcon className="size-3.5" />
+            연락처 기다리는 중
+          </span>
+          {report}
+        </div>
       )}
 
       <div className="bg-surface border-line flex flex-col rounded-md border">

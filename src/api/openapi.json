@@ -1702,6 +1702,245 @@
         ]
       }
     },
+    "/api/v1/cheers/report-reasons": {
+      "get": {
+        "operationId": "CheersReportController_getReportReasons",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportReasonListDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "access token이 없거나 유효하지 않음",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "가입을 마치지 않음",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "신고 사유 목록",
+        "tags": [
+          "커피챗 · 신고"
+        ]
+      }
+    },
+    "/api/v1/cheers/sent/{id}/report": {
+      "post": {
+        "operationId": "CheersReportController_reportGraduated",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateReportDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateReportResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "요청 형식 오류, 목록에 없는 사유",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "access token이 없거나 유효하지 않음",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "가입을 마치지 않음, 재학생이 아님",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "요청이 없거나 내가 보낸 요청이 아님",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "같은 요청을 1분 안에 다시 신고함",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportRateLimitErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "보낸 요청의 현업자 신고 (재학생)",
+        "tags": [
+          "커피챗 · 신고"
+        ]
+      }
+    },
+    "/api/v1/cheers/received/{id}/report": {
+      "post": {
+        "operationId": "CheersReportController_reportStudent",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateReportDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateReportResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "요청 형식 오류, 목록에 없는 사유",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "access token이 없거나 유효하지 않음",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "가입을 마치지 않음, 현업자가 아님, 명함 인증이 취소됨",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "요청이 없거나 내가 받은 요청이 아님",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "같은 요청을 1분 안에 다시 신고함",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportRateLimitErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "받은 요청의 재학생 신고 (현업자)",
+        "tags": [
+          "커피챗 · 신고"
+        ]
+      }
+    },
     "/api/v1/company": {
       "get": {
         "operationId": "CompanyController_search",
@@ -2402,7 +2641,8 @@
                 "business_card.verification_cancel",
                 "notification_log.delivery_lookup",
                 "alimtalk_template.update",
-                "dev_user.hard_delete"
+                "dev_user.hard_delete",
+                "coffee_chat_report.update"
               ]
             }
           },
@@ -2423,7 +2663,8 @@
                 "business_card",
                 "notification_log",
                 "alimtalk_template",
-                "user"
+                "user",
+                "coffee_chat_report"
               ]
             }
           },
@@ -3063,6 +3304,271 @@
           }
         ],
         "summary": "커피챗 요청 상세와 알림 발송 결과",
+        "tags": [
+          "어드민 커피챗"
+        ]
+      }
+    },
+    "/api/manager/v1/coffee-chat/report": {
+      "get": {
+        "operationId": "ManagerCoffeeChatController_listReports",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "1부터 시작",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "size",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "pending",
+                "resolved",
+                "dismissed"
+              ]
+            }
+          },
+          {
+            "name": "reported_user_pk",
+            "required": false,
+            "in": "query",
+            "description": "이 회원(users.pk)이 받은 신고만",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "created_from",
+            "required": false,
+            "in": "query",
+            "description": "이 시각부터 (포함). UTC 오프셋이 있는 ISO 8601",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "created_to",
+            "required": false,
+            "in": "query",
+            "description": "이 시각 전까지 (미포함). UTC 오프셋이 있는 ISO 8601",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/PageResponseDto"
+                    },
+                    {
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/CoffeeChatReportDto"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "query 형식 오류, created_from이 created_to보다 늦음",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "access token이 없거나 유효하지 않음",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "커피챗 상대 신고 목록 (최근 접수 순, CRB-120)",
+        "tags": [
+          "어드민 커피챗"
+        ]
+      }
+    },
+    "/api/manager/v1/coffee-chat/report/{pk}": {
+      "get": {
+        "operationId": "ManagerCoffeeChatController_getReport",
+        "parameters": [
+          {
+            "name": "pk",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CoffeeChatReportDetailDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "pk 형식 오류",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "access token이 없거나 유효하지 않음",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "없는 신고",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "커피챗 상대 신고 상세 (CRB-120)",
+        "tags": [
+          "어드민 커피챗"
+        ]
+      },
+      "patch": {
+        "operationId": "ManagerCoffeeChatController_updateReport",
+        "parameters": [
+          {
+            "name": "pk",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCoffeeChatReportRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CoffeeChatReportDetailDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "pk · 본문 형식 오류, 보낸 필드가 없음",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "access token이 없거나 유효하지 않음",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "없는 신고",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "신고의 처리 상태 · 처리 메모 변경. 이용 제한은 하지 않음 (CRB-120)",
         "tags": [
           "어드민 커피챗"
         ]
@@ -7236,6 +7742,10 @@
           "graduated": {
             "$ref": "#/components/schemas/RequestGraduatedDetailDto"
           },
+          "reported": {
+            "type": "boolean",
+            "description": "내가 이 요청을 이미 신고했으면 true"
+          },
           "shared_contact": {
             "nullable": true,
             "description": "공유 전이면 null",
@@ -7270,6 +7780,7 @@
         },
         "required": [
           "graduated",
+          "reported",
           "shared_contact",
           "id",
           "graduated_withdrawn",
@@ -7437,6 +7948,10 @@
             "type": "string",
             "nullable": true
           },
+          "reported": {
+            "type": "boolean",
+            "description": "내가 이 요청을 이미 신고했으면 true"
+          },
           "student": {
             "$ref": "#/components/schemas/RequestStudentDto"
           }
@@ -7447,6 +7962,7 @@
           "status",
           "created_at",
           "contact_shared_at",
+          "reported",
           "student"
         ]
       },
@@ -7469,6 +7985,90 @@
           "contact_shared_at",
           "shared_email",
           "shared_phone"
+        ]
+      },
+      "ReportReasonDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string",
+            "description": "화면에 보여줄 문구"
+          }
+        },
+        "required": [
+          "code",
+          "label"
+        ]
+      },
+      "ReportReasonListDto": {
+        "type": "object",
+        "properties": {
+          "reasons": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReportReasonDto"
+            }
+          }
+        },
+        "required": [
+          "reasons"
+        ]
+      },
+      "CreateReportDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "description": "GET /api/v1/cheers/report-reasons 의 code",
+            "maxLength": 64
+          },
+          "detail": {
+            "type": "string",
+            "description": "상세 내용. 앞뒤 공백을 지운 뒤 검사하며, 빈 값은 없는 것으로 저장",
+            "maxLength": 150
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "CreateReportResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "created_at"
+        ]
+      },
+      "ReportRateLimitErrorDto": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number"
+          },
+          "message": {
+            "type": "string"
+          },
+          "retry_available_at": {
+            "format": "date-time",
+            "type": "string",
+            "description": "다시 신고할 수 있는 시각"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "retry_available_at"
         ]
       },
       "CompanySearchItemDto": {
@@ -7685,7 +8285,8 @@
               "business_card.verification_cancel",
               "notification_log.delivery_lookup",
               "alimtalk_template.update",
-              "dev_user.hard_delete"
+              "dev_user.hard_delete",
+              "coffee_chat_report.update"
             ],
             "type": "string"
           },
@@ -7701,7 +8302,8 @@
               "business_card",
               "notification_log",
               "alimtalk_template",
-              "user"
+              "user",
+              "coffee_chat_report"
             ],
             "type": "string"
           },
@@ -8061,6 +8663,189 @@
           "student_viewed_at",
           "notifications"
         ]
+      },
+      "CoffeeChatReportPartyDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "enum": [
+              "student",
+              "graduated"
+            ],
+            "type": "string"
+          },
+          "user_pk": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true,
+            "description": "탈퇴 처리 후에는 null"
+          },
+          "nickname": {
+            "type": "string",
+            "nullable": true,
+            "description": "재학생은 null"
+          },
+          "affiliation": {
+            "type": "string",
+            "description": "재학생은 요청 당시 학과, 현업자는 현재 회사"
+          },
+          "active": {
+            "type": "boolean",
+            "description": "탈퇴했거나 탈퇴 유예기간 중이면 false"
+          }
+        },
+        "required": [
+          "type",
+          "user_pk",
+          "name",
+          "nickname",
+          "affiliation",
+          "active"
+        ]
+      },
+      "CoffeeChatReportDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "enum": [
+              "pending",
+              "resolved",
+              "dismissed"
+            ],
+            "type": "string"
+          },
+          "pk": {
+            "type": "string"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/ReportReasonDto"
+          },
+          "reporter": {
+            "$ref": "#/components/schemas/CoffeeChatReportPartyDto"
+          },
+          "reported": {
+            "$ref": "#/components/schemas/CoffeeChatReportPartyDto"
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "pk",
+          "reason",
+          "reporter",
+          "reported",
+          "created_at"
+        ]
+      },
+      "CoffeeChatReportRequestDto": {
+        "type": "object",
+        "properties": {
+          "pk": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string",
+            "nullable": true
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "contact_shared_at": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "pk",
+          "message",
+          "created_at",
+          "contact_shared_at"
+        ]
+      },
+      "CoffeeChatReportDetailDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "enum": [
+              "pending",
+              "resolved",
+              "dismissed"
+            ],
+            "type": "string"
+          },
+          "pk": {
+            "type": "string"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/ReportReasonDto"
+          },
+          "reporter": {
+            "$ref": "#/components/schemas/CoffeeChatReportPartyDto"
+          },
+          "reported": {
+            "$ref": "#/components/schemas/CoffeeChatReportPartyDto"
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "detail": {
+            "type": "string",
+            "nullable": true,
+            "description": "신고자가 적은 상세 내용"
+          },
+          "memo": {
+            "type": "string",
+            "nullable": true,
+            "description": "어드민 처리 메모"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "type": "string",
+            "description": "상태 · 메모를 마지막으로 바꾼 시각 (바꾼 적 없으면 접수 시각)"
+          },
+          "request": {
+            "$ref": "#/components/schemas/CoffeeChatReportRequestDto"
+          }
+        },
+        "required": [
+          "status",
+          "pk",
+          "reason",
+          "reporter",
+          "reported",
+          "created_at",
+          "detail",
+          "memo",
+          "updated_at",
+          "request"
+        ]
+      },
+      "UpdateCoffeeChatReportRequestDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "enum": [
+              "pending",
+              "resolved",
+              "dismissed"
+            ],
+            "type": "string"
+          },
+          "memo": {
+            "type": "string",
+            "nullable": true,
+            "description": "빈 문자열이나 null이면 메모를 지움",
+            "maxLength": 500
+          }
+        }
       },
       "NotificationLogItemDto": {
         "type": "object",
