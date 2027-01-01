@@ -204,7 +204,7 @@ function ReportForm({
                 )}
               />
               <div className="text-body-sm text-ink-soft flex justify-between gap-3">
-                <p id={`${detailId}-hint`}>연락처 등 개인정보는 제외해 주세요.</p>
+                <p id={`${detailId}-hint`}>운영 정책 위반이 확인되면 상대방의 서비스 이용이 제한될 수 있어요.</p>
                 {/* 시안에는 없다. 150자에서 입력이 말없이 멈추지 않게 둔다 */}
                 <p className="shrink-0">
                   {detail.length} / {MAX_DETAIL}
@@ -387,9 +387,9 @@ function ReportDone() {
         </div>
         <Dialog.Title className="text-h2 text-ink text-center">신고가 접수됐어요</Dialog.Title>
         <Dialog.Description className="text-body text-ink-soft text-center break-keep">
-          신고 내용 검토 후 운영정책 위반이 확인되면
+          담당자가 신고 내용을 검토한 뒤
           <br />
-          서비스 이용이 제한될 수 있어요.
+          운영 정책 위반이 확인되면 알려드려요.
         </Dialog.Description>
       </div>
       <div className="bg-line h-px shrink-0" />
