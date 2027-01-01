@@ -135,7 +135,7 @@ function RouteComponent() {
         title="아직 신청할 수 없어요"
         description={
           <>
-            <span className="block text-balance break-keep">같은 선배에게는 7일 이내에 다시 신청할 수 없어요.</span>
+            <span className="block text-balance break-keep">같은 선배에게는 7일 이후에 다시 신청할 수 있어요.</span>
             <span className="block text-balance break-keep">{reapplyFrom(blockedUntil)}</span>
           </>
         }
@@ -390,7 +390,7 @@ function writeDraft(mentorId: string, value: string) {
 }
 
 function reapplyFrom(retryAt: string): string {
-  return `${formatDateTime(retryAt)}부터 신청할 수 있어요.`;
+  return `다음 신청은 ${formatDateTime(retryAt)}부터 가능해요.`;
 }
 
 function describeRequestError(error: unknown): string {
@@ -398,7 +398,7 @@ function describeRequestError(error: unknown): string {
 
   // 다른 탭 · 기기에서 먼저 신청해 목록이 낡은 경우. 본문의 시각으로 가른다
   const retryAt = reapplyAvailableAtOf(error);
-  if (retryAt) return `같은 선배에게는 7일 이내에 다시 신청할 수 없어요. ${reapplyFrom(retryAt)}`;
+  if (retryAt) return `같은 선배에게는 7일 이후에 다시 신청할 수 있어요. ${reapplyFrom(retryAt)}`;
   // 목록을 받은 뒤 선배가 연락 설정을 바꾼 경우. `can_request` 로는 못 막는다
   if (error.status === 409) return "지금은 이 선배가 신청을 받지 않아요.";
   if (error.status === 404) return "선배를 찾을 수 없어요. 목록을 새로고침해 주세요.";
